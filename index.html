@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404: Birthday Not Found... JK</title>
+
+  <!-- Google Fonts: Editorial Serif + Clean Sans + Monospace -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-cream: #FAF7F2;
+      --bg-card: #FFFFFF;
+      --bg-accent-soft: #F3ECE1;
+      --text-ink: #1C1917;
+      --text-muted: #57534E;
+      --accent-coral: #E85D4A;
+      --accent-coral-dark: #C94634;
+      --accent-olive: #3F624D;
+      --accent-gold: #D99B26;
+      --border-subtle: #E7E0D5;
+      --shadow-editorial: 0 12px 32px -8px rgba(28, 25, 23, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--text-ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Fake 404 Prank Overlay */
+    #prank-overlay {
+      position: fixed;
+      inset: 0;
+      background: #141312;
+      color: #F5F2EB;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    #prank-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .prank-terminal {
+      max-width: 580px;
+      width: 100%;
+      background: #1E1C1A;
+      border: 1px solid #332F2C;
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .prank-dots {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .prank-dots span {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #3F3B37;
+    }
+
+    .prank-dots span:first-child { background: #E85D4A; }
+    .prank-dots span:nth-child(2) { background: #D99B26; }
+    .prank-dots span:nth-child(3) { background: #3F624D; }
+
+    .prank-code {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: #E85D4A;
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .prank-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .prank-sub {
+      color: #B5AFA6;
+      font-size: 1rem;
+      margin-bottom: 28px;
+    }
+
+    .btn-primary {
+      background: var(--accent-coral);
+      color: #FFFFFF;
+      border: none;
+      padding: 14px 26px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-coral-dark);
+      transform: translateY(-2px);
+    }
+
+    /* Top Navigation & Language Switcher */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 247, 242, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .lang-switcher {
+      display: flex;
+      background: var(--bg-accent-soft);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--bg-card);
+      color: var(--text-ink);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 48px 24px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+    }
+
+    /* Hero Editorial Section */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .issue-pill {
+      display: inline-block;
+      background: var(--bg-accent-soft);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-coral-dark);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+
+    .hero-title em {
+      color: var(--accent-coral);
+      font-style: italic;
+    }
+
+    .hero-lead {
+      font-size: 1.12rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      max-width: 54ch;
+    }
+
+    .hero-photo-frame {
+      position: relative;
+      background: var(--bg-card);
+      padding: 14px 14px 42px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-editorial);
+      transform: rotate(1.5deg);
+      transition: transform 0.3s ease;
+    }
+
+    .hero-photo-frame:hover {
+      transform: rotate(0deg);
+    }
+
+    .hero-photo-frame img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+      background: var(--bg-accent-soft);
+    }
+
+    .photo-caption-hand {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    /* Live Counter Strip */
+    .counter-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-editorial);
+      text-align: center;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-olive);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .section-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(1.7rem, 3vw, 2.3rem);
+      margin-bottom: 12px;
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .timer-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .timer-box {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 12px;
+    }
+
+    .timer-val {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent-coral);
+      line-height: 1.1;
+    }
+
+    .timer-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* Interactive Lab: 3-Second Hold Gift + Runaway Forgive Button */
+    .interactive-duo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    @media (max-width: 820px) {
+      .interactive-duo {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-editorial {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-editorial);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    /* Hold 3s Gift Button */
+    .gift-stage {
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    .gift-icon {
+      font-size: 3.5rem;
+      display: inline-block;
+      transition: transform 0.15s ease;
+      user-select: none;
+    }
+
+    .gift-icon.shaking {
+      animation: giftShake 0.25s infinite;
+    }
+
+    @keyframes giftShake {
+      0%, 100% { transform: rotate(0deg) scale(1.08); }
+      25% { transform: rotate(-8deg) scale(1.12); }
+      75% { transform: rotate(8deg) scale(1.12); }
+    }
+
+    .hold-btn-wrap {
+      position: relative;
+      display: inline-block;
+      margin-top: 16px;
+      width: 100%;
+      max-width: 290px;
+    }
+
+    .hold-btn {
+      position: relative;
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 999px;
+      border: 2px solid var(--text-ink);
+      background: var(--bg-cream);
+      color: var(--text-ink);
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .hold-progress {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--accent-coral);
+      opacity: 0.28;
+      pointer-events: none;
+      transition: width 0.05s linear;
+    }
+
+    .gift-reveal-box {
+      display: none;
+      background: var(--bg-accent-soft);
+      border: 1px dashed var(--accent-coral);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 14px;
+      font-weight: 500;
+    }
+
+    .gift-reveal-box.unlocked {
+      display: block;
+      animation: fadePop 0.4s ease;
+    }
+
+    @keyframes fadePop {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Runaway Button Arena */
+    .arena-box {
+      position: relative;
+      min-height: 170px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      overflow: hidden;
+    }
+
+    .btn-forgive {
+      background: var(--accent-olive);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .btn-stay-mad {
+      background: #E7E0D5;
+      color: var(--text-ink);
+      border: 1px solid #CFC6B8;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+    }
+
+    /* Scratch Card Canvas */
+    .scratch-wrapper {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-accent-soft);
+      user-select: none;
+    }
+
+    .scratch-secret {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .scratch-secret h4 {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      color: var(--accent-coral-dark);
+      margin-bottom: 6px;
+    }
+
+    #scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Sean Cat-o-Meter */
+    .sean-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-editorial);
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .sean-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+    }
+
+    .sean-avatar-btn {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 4px solid var(--accent-gold);
+      padding: 4px;
+      background: var(--bg-cream);
+      cursor: pointer;
+      margin: 0 auto;
+      transition: transform 0.2s ease;
+    }
+
+    .sean-avatar-btn:active {
+      transform: scale(0.93);
+    }
+
+    .sean-avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .sean-speech {
+      background: var(--bg-cream);
+      border-left: 4px solid var(--accent-gold);
+      padding: 14px 18px;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.1rem;
+      margin-top: 12px;
+    }
+
+    /* Editorial Photo Scrapbook Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .polaroid-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 12px 20px;
+      box-shadow: 0 8px 20px rgba(28, 25, 23, 0.05);
+      transition: transform 0.25s ease;
+    }
+
+    .polaroid-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .polaroid-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      background: var(--bg-accent-soft);
+    }
+
+    .polaroid-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--accent-olive);
+      margin-top: 12px;
+    }
+
+    .polaroid-caption {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      margin-top: 4px;
+      color: var(--text-ink);
+    }
+
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Prank Screen: Pretending to forget her birthday -->
+  <div id="prank-overlay">
+    <div class="prank-terminal">
+      <div class="prank-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="prank-code" id="prank-code">ERR_CALENDAR_SYNC_FAILED // 0 EVENTS TODAY</div>
+      <h1 class="prank-title" id="prank-title">Wait... is today a special day?</h1>
+      <p class="prank-sub" id="prank-sub">
+        Checking boyfriend memory banks... 0% found. Looks like just a completely normal, unremarkable day. Poor baby.
+      </p>
+      <button class="btn-primary" id="unlock-btn" onclick="dismissPrank()">
+        <span>Nice try, open my actual birthday page &rarr;</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <header>
+    <div class="nav-inner">
+      <div class="brand-tag" id="header-edition">SPECIAL EDITION &bull; ISSUE N&deg; 03</div>
+      <div class="lang-switcher" role="group" aria-label="Language switcher">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="el">EL</button>
+        <button class="lang-btn" data-lang="it">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-grid">
+      <div>
+        <div class="issue-pill" id="hero-pill">BREAKING NEWS: HE ACTUALLY REMEMBERED</div>
+        <h1 class="hero-title" id="hero-title">
+          Happy Birthday, <em>Sofia</em>. Yes, I pretended to forget.
+        </h1>
+        <p class="hero-lead" id="hero-lead">
+          Three whole years together, you are still ridiculously gorgeous, and making you believe I forgot your birthday was simply too tempting to pass up. Poor baby.
+        </p>
+        <button class="btn-primary" onclick="fireConfetti(90)">
+          <span id="hero-cta">Trigger Emergency Confetti</span>
+        </button>
+      </div>
+
+      <div class="hero-photo-frame">
+        <img id="hero-img" src="assets/hero-couple.jpg" alt="Us together" />
+        <div class="photo-caption-hand" id="hero-caption">
+          Exhibit A: Still out of my league after 3 years.
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Relationship Counter -->
+    <section class="counter-card">
+      <div class="section-kicker" id="counter-kicker">OFFICIAL SURVIVAL METRICS</div>
+      <h2 class="section-heading" id="counter-title">3 Years of Putting Up With My Pranks</h2>
+      <p id="counter-sub" style="color: var(--text-muted);">
+        Live telemetry of how long you have tolerated my sense of humor:
+      </p>
+      <div class="timer-grid">
+        <div class="timer-box">
+          <div class="timer-val" id="t-days">1095</div>
+          <div class="timer-label" id="lbl-days">Days</div>
+        </div>
+        <div class="timer-box">
+          <div class="timer-val" id="t-hours">00</div>
+          <div class="timer-label" id="lbl-hours">Hours</div>
+        </div>
+        <div class="timer-box">
+          <div class="timer-val" id="t-mins">00</div>
+          <div class="timer-label" id="lbl-mins">Minutes</div>
+        </div>
+        <div class="timer-box">
+          <div class="timer-val" id="t-secs">00</div>
+          <div class="timer-label" id="lbl-secs">Seconds</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Duo: 3-Second Hold Gift + Runaway Button -->
+    <section class="interactive-duo">
+      <!-- Effect 1: 3-Second Hold Gift Box -->
+      <div class="card-editorial">
+        <div>
+          <div class="section-kicker" id="gift-kicker">INTERACTION 01 &bull; PATIENCE TEST</div>
+          <h3 class="section-heading" id="gift-title">Hold the Gift for 3 Seconds</h3>
+          <p id="gift-desc" style="color: var(--text-muted);">
+            Since you survived my "I forgot your birthday" prank, press and hold the button below for 3 full seconds to unlock your reward.
+          </p>
+        </div>
+
+        <div class="gift-stage">
+          <div class="gift-icon" id="gift-emoji">🎁</div>
+          <br />
+          <div class="hold-btn-wrap">
+            <button class="hold-btn" id="hold-gift-btn">
+              <span class="hold-progress" id="hold-progress"></span>
+              <span id="hold-btn-text" style="position: relative; z-index: 2;">Hold for 3s to Unwrap</span>
+            </button>
+          </div>
+          <div class="gift-reveal-box" id="gift-reveal"></div>
+        </div>
+      </div>
+
+      <!-- Effect 2: Runaway "Stay Mad" Button -->
+      <div class="card-editorial">
+        <div>
+          <div class="section-kicker" id="mad-kicker">INTERACTION 02 &bull; OFFICIAL PARDON</div>
+          <h3 class="section-heading" id="mad-title">Are You Still Mad About the Prank?</h3>
+          <p id="mad-desc" style="color: var(--text-muted);">
+            Be honest. You can totally click "Stay Mad" if you want to hold a grudge today. Go ahead, try clicking it.
+          </p>
+        </div>
+
+        <div class="arena-box" id="runaway-arena">
+          <button class="btn-forgive" id="btn-forgive" onclick="forgivePrank()">I Forgive You</button>
+          <button class="btn-stay-mad" id="btn-stay-mad">Stay Mad</button>
+        </div>
+        <div id="forgive-status" style="font-size: 0.9rem; color: var(--accent-olive); font-weight: 600; min-height: 22px;"></div>
+      </div>
+    </section>
+
+    <!-- Effect 3: Scratch-Off Voucher Canvas -->
+    <section class="card-editorial">
+      <div>
+        <div class="section-kicker" id="scratch-kicker">INTERACTION 03 &bull; LIMITED EDITION VOUCHER</div>
+        <h3 class="section-heading" id="scratch-title">Scratch to Reveal Your Birthday Perk</h3>
+        <p id="scratch-desc" style="color: var(--text-muted);">
+          Use your finger or cursor to scratch off the gold foil below. No refunds.
+        </p>
+      </div>
+
+      <div class="scratch-wrapper" id="scratch-container">
+        <div class="scratch-secret">
+          <h4 id="voucher-headline">1x All-Inclusive Birthday Dinner &amp; Zero Complaints</h4>
+          <p id="voucher-sub" style="color: var(--text-muted); font-size: 0.95rem;">
+            Redeemable tonight. Includes full immunity from my pranks for 24 hours.
+          </p>
+        </div>
+        <canvas id="scratch-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- Effect 4: Sean the Cat Interactive Widget -->
+    <section class="sean-card">
+      <button class="sean-avatar-btn" id="sean-btn" title="Pet Sean">
+        <img id="sean-main-img" src="assets/sean-cat-1.jpg" alt="Sean the cat" />
+      </button>
+      <div>
+        <div class="section-kicker" id="sean-kicker">GUEST COLUMNIST &bull; CLICK SEAN TO PET</div>
+        <h3 class="section-heading" id="sean-title">A Word From Sean</h3>
+        <p id="sean-desc" style="color: var(--text-muted);">
+          Tap Sean's photo to hear his official birthday statement (sound on).
+        </p>
+        <div class="sean-speech" id="sean-quote">
+          "Meow. He didn't actually forget, he was just being dramatic. Now feed me."
+        </div>
+      </div>
+    </section>
+
+    <!-- Scrapbook Gallery -->
+    <section>
+      <div class="section-kicker" id="gallery-kicker">THE ARCHIVES &bull; 3 YEARS OF EVIDENCE</div>
+      <h2 class="section-heading" id="gallery-title">From Athens to Milan (Plus Dad &amp; Sean)</h2>
+      <p id="gallery-sub" style="color: var(--text-muted);">
+        Proof that despite my terrible jokes, we actually have a pretty great time together.
+      </p>
+
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </section>
+  </main>
+
+  <footer id="footer-text">
+    Crafted with love, mild sarcasm, and zero frameworks. Happy Birthday, poor baby.
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURATION (JSDoc typed for full VS Code autocomplete, zero build)
+    // =========================================================================
+
+    /**
+     * @typedef {Object} PhotoItem
+     * @property {string} url - Path inside the assets folder
+     * @property {string} tagEn - Location/category tag in English
+     * @property {string} tagEl - Location/category tag in Greek
+     * @property {string} tagIt - Location/category tag in Italian
+     * @property {string} captionEn - Caption in English
+     * @property {string} captionEl - Caption in Greek
+     * @property {string} captionIt - Caption in Italian
+     */
+
+    /**
+     * @typedef {Object} BirthdayConfig
+     * @property {string} girlfriendFirstName
+     * @property {string} girlfriendLastName
+     * @property {number} turningAge
+     * @property {number} yearsTogether
+     * @property {string} relationshipStartDate - ISO format YYYY-MM-DD
+     * @property {string} catName
+     * @property {string} heroPhotoUrl
+     * @property {string} seanAvatarUrl
+     * @property {PhotoItem[]} photos
+     */
+
+    /** @type {BirthdayConfig} */
+    const CONFIG = {
+      girlfriendFirstName: "Elena",
+      girlfriendLastName: "Papadopoulos",
+      turningAge: 28,
+      yearsTogether: 3,
+      relationshipStartDate: "2023-11-28",
+      catName: "Sean",
+      heroPhotoUrl: "assets/hero-couple.jpg",
+      seanAvatarUrl: "assets/sean-cat-1.jpg",
+      photos: [
+        {
+          url: "assets/acropolis-athens.jpg",
+          tagEn: "Athens, Greece",
+          tagEl: "Αθήνα, Ελλάδα",
+          tagIt: "Atene, Grecia",
+          captionEn: "At the Acropolis: ancient ruins, timeless beauty (and me).",
+          captionEl: "Στην Ακρόπολη: αρχαία μνημεία, διαχρονική ομορφιά (κι εγώ).",
+          captionIt: "All'Acropoli: rovine antiche, bellezza senza tempo (e io)."
+        },
+        {
+          url: "assets/nafplio-trip.jpg",
+          tagEn: "Nafplio, Peloponnese",
+          tagEl: "Ναύπλιο, Πελοπόννησος",
+          tagIt: "Nauplia, Peloponneso",
+          captionEn: "Getting lost in Nafplio and pretending it was part of the itinerary.",
+          captionEl: "Χαμένοι στο Ναύπλιο, προσποιούμενοι πως ήταν στο πρόγραμμα.",
+          captionIt: "Persi a Nafplio facendo finta che fosse tutto nel programma."
+        },
+        {
+          url: "assets/milan-date.jpg",
+          tagEn: "Milan, Italy",
+          tagEl: "Μιλάνο, Ιταλία",
+          tagIt: "Milano, Italia",
+          captionEn: "Espresso & sightseeing in Milan—looking effortlessly iconic.",
+          captionEl: "Εσπρέσο και βόλτες στο Μιλάνο — απλά εμβληματική.",
+          captionIt: "Espresso e passeggiate a Milano — semplicemente iconica."
+        },
+        {
+          url: "assets/with-her-dad.jpg",
+          tagEn: "VIP Family Council",
+          tagEl: "Οικογενειακό Συμβούλιο",
+          tagIt: "Consiglio di Famiglia",
+          captionEn: "With your dad: the only man who understands what I deal with.",
+          captionEl: "Με τον μπαμπά σου: ο μόνος άνθρωπος που καταλαβαίνει τι περνάω.",
+          captionIt: "Con tuo papà: l'unico uomo che capisce davvero cosa passo."
+        },
+        {
+          url: "assets/funny-candid.jpg",
+          tagEn: "Unfiltered Evidence",
+          tagEl: "Αδιάσειστα Στοιχεία",
+          tagIt: "Prove Schiaccianti",
+          captionEn: "Still gorgeous even when you have zero idea a photo is being taken.",
+          captionEl: "Πανέμορφη ακόμα κι όταν δεν έχεις ιδέα ότι βγάζω φωτογραφία.",
+          captionIt: "Bellissima anche quando non hai la minima idea che stia scattando."
+        },
+        {
+          url: "assets/sean-cat-1.jpg",
+          tagEn: "Sean • Morning Shift",
+          tagEl: "Sean • Πρωινή Βάρδια",
+          tagIt: "Sean • Turno Mattutino",
+          captionEn: "Sean demanding breakfast as if he pays rent in this house.",
+          captionEl: "Ο Sean απαιτεί πρωινό λες και πληρώνει ενοίκιο.",
+          captionIt: "Sean che pretende la colazione come se pagasse l'affitto."
+        },
+        {
+          url: "assets/sean-cat-2.jpg",
+          tagEn: "Sean • Energy Saving",
+          tagEl: "Sean • Εξοικονόμηση Ενέργειας",
+          tagIt: "Sean • Risparmio Energetico",
+          captionEn: "Sean's reaction when I told him I 'forgot' your birthday.",
+          captionEl: "Η αντίδραση του Sean όταν του είπα πως «ξέχασα» τα γενέθλιά σου.",
+          captionIt: "La reazione di Sean quando gli ho detto che avevo 'dimenticato' il tuo compleanno."
+        },
+        {
+          url: "assets/sean-cat-3.jpg",
+          tagEn: "Sean • Senior Judge",
+          tagEl: "Sean • Ανώτατος Δικαστής",
+          tagIt: "Sean • Giudice Supremo",
+          captionEn: "Sean silently judging both of us from across the room.",
+          captionEl: "Ο Sean μας κρίνει σιωπηλά από την άλλη άκρη του δωματίου.",
+          captionIt: "Sean che ci giudica in silenzio dall'altra parte della stanza."
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. TRANSLATIONS (EN default + Greek EL + Italian IT)
+    // =========================================================================
+
+    const I18N = {
+      en: {
+        prankCode: "ERR_CALENDAR_SYNC_FAILED // 0 EVENTS TODAY",
+        prankTitle: "Wait... is today a special day?",
+        prankSub: `Checking boyfriend memory banks... 0% found. Looks like just a completely normal, unremarkable day. Poor baby.`,
+        unlockBtn: "Nice try, open my actual birthday page →",
+        headerEdition: `SPECIAL EDITION • CHAPTER ${CONFIG.turningAge}`,
+        heroPill: "BREAKING NEWS: HE ACTUALLY REMEMBERED",
+        heroTitle: `Happy ${CONFIG.turningAge}th, <em>${CONFIG.girlfriendFirstName}</em>. Yes, I pretended to forget.`,
+        heroLead: `${CONFIG.yearsTogether} years together, you are still ridiculously gorgeous, and making you believe I forgot your birthday was simply too tempting. Poor baby.`,
+        heroCta: "Trigger Emergency Confetti",
+        heroCaption: `Exhibit A: Still way out of my league after ${CONFIG.yearsTogether} years.`,
+        counterKicker: "OFFICIAL SURVIVAL METRICS",
+        counterTitle: `${CONFIG.yearsTogether} Years of Putting Up With My Pranks`,
+        counterSub: "Live telemetry of how long you have tolerated my sense of humor:",
+        days: "Days",
+        hours: "Hours",
+        mins: "Minutes",
+        secs: "Seconds",
+        giftKicker: "INTERACTION 01 • PATIENCE TEST",
+        giftTitle: "Hold the Gift for 3 Seconds",
+        giftDesc: "Since you survived my 'I forgot your birthday' prank, press and hold the button below for 3 full seconds to unlock your reward.",
+        holdBtnText: "Hold for 3s to Unwrap",
+        holdingText: "Keep holding...",
+        unlockedBtnText: "Unwrapped! (Hold again for more confetti)",
+        giftReveal: `🎉 Happy ${CONFIG.turningAge}th Birthday, ${CONFIG.girlfriendFirstName} ${CONFIG.girlfriendLastName}! Pack your bags—your birthday dinner & next adventure are officially on me.`,
+        madKicker: "INTERACTION 02 • OFFICIAL PARDON",
+        madTitle: "Are You Still Mad About the Prank?",
+        madDesc: "Be honest. You can totally click 'Stay Mad' if you want to hold a grudge today. Go ahead, try clicking it.",
+        forgiveBtn: "I Forgive You",
+        stayMadBtn: "Stay Mad",
+        forgiveMsg: "Wise choice. Immunity granted and extra dessert unlocked.",
+        scratchKicker: "INTERACTION 03 • LIMITED EDITION VOUCHER",
+        scratchTitle: "Scratch to Reveal Your Birthday Perk",
+        scratchDesc: "Use your finger or cursor to scratch off the gold foil below. No refunds.",
+        scratchFoilText: "SCRATCH HERE • POOR BABY EDITION",
+        voucherHeadline: "1x All-Inclusive Birthday Dinner & Zero Complaints",
+        voucherSub: "Redeemable tonight. Includes 24-hour immunity from my pranks.",
+        seanKicker: `GUEST COLUMNIST • CLICK ${CONFIG.catName.toUpperCase()} TO PET`,
+        seanTitle: `A Word From ${CONFIG.catName}`,
+        seanDesc: `Tap ${CONFIG.catName}'s photo to hear his official birthday statement (sound on).`,
+        seanQuotes: [
+          `"Meow. He didn't actually forget, he was just being dramatic. Now feed me."`,
+          `"Happy birthday human. You are my favorite. Don't tell him I said that."`,
+          `"Three years with him? Honestly, you deserve a medal and tuna."`,
+          `"Poor baby thought he forgot. Amateur move."`
+        ],
+        galleryKicker: `THE ARCHIVES • ${CONFIG.yearsTogether} YEARS OF EVIDENCE`,
+        galleryTitle: `From Athens to Milan (Plus Dad & ${CONFIG.catName})`,
+        gallerySub: "Proof that despite my terrible jokes, we actually have a pretty great time together.",
+        footer: `Crafted with love, mild sarcasm, and zero frameworks. Happy ${CONFIG.turningAge}th, poor baby.`
+      },
+      el: {
+        prankCode: "ERR_CALENDAR_SYNC_FAILED // 0 ΣΥΜΒΑΝΤΑ ΣΗΜΕΡΑ",
+        prankTitle: "Κάτσε... είναι κάποια ιδιαίτερη μέρα σήμερα;",
+        prankSub: "Έλεγχος μνήμης αγοριού... Βρέθηκε 0%. Μάλλον είναι μια εντελώς συνηθισμένη μέρα. Poor baby.",
+        unlockBtn: "Καλή προσπάθεια, άνοιξε την κανονική σελίδα →",
+        headerEdition: `ΕΙΔΙΚΗ ΕΚΔΟΣΗ • ΚΕΦΑΛΑΙΟ ${CONFIG.turningAge}`,
+        heroPill: "ΕΚΤΑΚΤΟ ΔΕΛΤΙΟ: ΤΕΛΙΚΑ ΤΟ ΘΥΜΗΘΗΚΕ",
+        heroTitle: `Χρόνια Πολλά, <em>${CONFIG.girlfriendFirstName}</em>. Ναι, έκανα πως το ξέχασα.`,
+        heroLead: `${CONFIG.yearsTogether} χρόνια μαζί, είσαι ακόμα εκνευριστικά πανέμορφη, και το να σε κάνω να πιστέψεις ότι ξέχασα τα γενέθλιά σου ήταν μεγάλος πειρασμός. Poor baby.`,
+        heroCta: "Ρίξε Κομφετί Έκτακτης Ανάγκης",
+        heroCaption: `Τεκμήριο Α: Ακόμα πολύ πάνω από τα κυβικά μου μετά από ${CONFIG.yearsTogether} χρόνια.`,
+        counterKicker: "ΕΠΙΣΗΜΑ ΣΤΑΤΙΣΤΙΚΑ ΕΠΙΒΙΩΣΗΣ",
+        counterTitle: `${CONFIG.yearsTogether} Χρόνια Υπομονής στις Φάρσες Μου`,
+        counterSub: "Ζωντανή μέτρηση του πόσο αντέχεις το χιούμορ μου:",
+        days: "Μέρες",
+        hours: "Ώρες",
+        mins: "Λεπτά",
+        secs: "Δευτ.",
+        giftKicker: "ΑΛΛΗΛΕΠΙΔΡΑΣΗ 01 • ΤΕΣΤ ΥΠΟΜΟΝΗΣ",
+        giftTitle: "Κράτα Πατημένο το Δώρο για 3 Δευτερόλεπτα",
+        giftDesc: "Αφού επιβίωσες από τη φάρσα «ξέχασα τα γενέθλιά σου», κράτα πατημένο το κουμπί για 3 δευτερόλεπτα.",
+        holdBtnText: "Κράτα το 3δ για Άνοιγμα",
+        holdingText: "Συνέχισε να κρατάς...",
+        unlockedBtnText: "Άνοιξε! (Κράτα ξανά για κι άλλο κομφετί)",
+        giftReveal: `🎉 Χρόνια Πολλά για τα ${CONFIG.turningAge} σου, ${CONFIG.girlfriendFirstName}! Το γενέθλιο δείπνο και η επόμενη απόδραση είναι κερασμένα από εμένα.`,
+        madKicker: "ΑΛΛΗΛΕΠΙΔΡΑΣΗ 02 • ΕΠΙΣΗΜΗ ΣΥΓΧΩΡΗΣΗ",
+        madTitle: "Είσαι Ακόμα Θυμωμένη για τη Φάρσα;",
+        madDesc: "Πες την αλήθεια. Μπορείς άνετα να πατήσεις «Μένω Θυμωμένη» αν θες να κρατήσεις μούτρα. Δοκίμασε.",
+        forgiveBtn: "Σε Συγχωρώ",
+        stayMadBtn: "Μένω Θυμωμένη",
+        forgiveMsg: "Σοφή επιλογή. Κέρδισες έξτρα γλυκό απόψε.",
+        scratchKicker: "ΑΛΛΗΛΕΠΙΔΡΑΣΗ 03 • ΣΥΛΛΕΚΤΙΚΟ ΚΟΥΠΟΝΙ",
+        scratchTitle: "Ξύσε για να Αποκαλύψεις το Δώρο σου",
+        scratchDesc: "Χρησιμοποίησε το δάχτυλο ή το ποντίκι σου για να ξύσεις τη χρυσή κάρτα.",
+        scratchFoilText: "ΞΥΣΕ ΕΔΩ • POOR BABY EDITION",
+        voucherHeadline: "1x Γενέθλιο Δείπνο All-Inclusive & Μηδέν Παράπονα",
+        voucherSub: "Εξαργυρώνεται απόψε. Περιλαμβάνει 24ωρη ασυλία από τις φάρσες μου.",
+        seanKicker: `GUEST ΣΤΗΛΗ • ΠΑΤΑ ΤΟΝ ${CONFIG.catName.toUpperCase()}`,
+        seanTitle: `Δήλωση από τον ${CONFIG.catName}`,
+        seanDesc: `Πάτα τη φωτογραφία του ${CONFIG.catName} για την επίσημη τοποθέτησή του (με ήχο).`,
+        seanQuotes: [
+          `"Νιάου. Δεν το ξέχασε στ' αλήθεια, απλώς έκανε θέατρο. Τώρα τάισέ με."`,
+          `"Χρόνια πολλά άνθρωπε. Είσαι η αγαπημένη μου. Μην του το πεις."`,
+          `"Τρία χρόνια μαζί του; Ειλικρινά σου αξίζει μετάλλιο και τόνος."`,
+          `"Poor baby, νόμιζε πως το ξέχασε. Ερασιτέχνης."`
+        ],
+        galleryKicker: `ΤΟ ΑΡΧΕΙΟ • ${CONFIG.yearsTogether} ΧΡΟΝΙΑ ΑΠΟΔΕΙΞΕΩΝ`,
+        galleryTitle: `Από την Αθήνα στο Μιλάνο (Μαζί με Μπαμπά & ${CONFIG.catName})`,
+        gallerySub: "Απόδειξη ότι παρά τα κρύα μου αστεία, περνάμε υπέροχα μαζί.",
+        footer: `Φτιαγμένο με αγάπη, δόση ειρωνείας και μηδέν frameworks. Χρόνια πολλά, poor baby.`
+      },
+      it: {
+        prankCode: "ERR_CALENDAR_SYNC_FAILED // 0 EVENTI OGGI",
+        prankTitle: "Aspetta... oggi è un giorno speciale?",
+        prankSub: "Controllo memoria del fidanzato... 0% trovato. Sembra proprio una giornata normalissima e anonima. Poor baby.",
+        unlockBtn: "Bel tentativo, apri la mia vera pagina →",
+        headerEdition: `EDIZIONE SPECIALE • CAPITOLO ${CONFIG.turningAge}`,
+        heroPill: "ULTIM'ORA: SE LO È RICORDATO DAVVERO",
+        heroTitle: `Buon Compleanno, <em>${CONFIG.girlfriendFirstName}</em>. Sì, ho fatto finta di dimenticarmelo.`,
+        heroLead: `${CONFIG.yearsTogether} anni insieme, sei ancora assurda da quanto sei bella, e farti credere di aver dimenticato il tuo compleanno era una tentazione troppo forte. Poor baby.`,
+        heroCta: "Spara Coriandoli d'Emergenza",
+        heroCaption: `Prova A: Ancora totalmente fuori dalla mia portata dopo ${CONFIG.yearsTogether} anni.`,
+        counterKicker: "METRICHE UFFICIALI DI SOPRAVVIVENZA",
+        counterTitle: `${CONFIG.yearsTogether} Anni a Sopportare i Miei Dispetti`,
+        counterSub: "Telemetria in tempo reale di quanto stai tollerando il mio umorismo:",
+        days: "Giorni",
+        hours: "Ore",
+        mins: "Minuti",
+        secs: "Secondi",
+        giftKicker: "INTERAZIONE 01 • TEST DI PAZIENZA",
+        giftTitle: "Tieni Premuto il Regalo per 3 Secondi",
+        giftDesc: "Visto che sei sopravvissuta allo scherzo del compleanno dimenticato, tieni premuto il bottone qui sotto per 3 secondi pieni.",
+        holdBtnText: "Tieni premuto 3s per scartare",
+        holdingText: "Continua a tenere...",
+        unlockedBtnText: "Scartato! (Tieni premuto per altri coriandoli)",
+        giftReveal: `🎉 Tanti auguri per i tuoi ${CONFIG.turningAge} anni, ${CONFIG.girlfriendFirstName} ${CONFIG.girlfriendLastName}! Cena di compleanno e prossima fuga ufficialmente offerte da me.`,
+        madKicker: "INTERAZIONE 02 • GRAZIA UFFICIALE",
+        madTitle: "Sei Ancora Arrabbiata per lo Scherzo?",
+        madDesc: "Sii sincera. Puoi tranquillamente cliccare 'Resto Arrabbiata' se vuoi tenere il muso oggi. Dai, prova a cliccarlo.",
+        forgiveBtn: "Ti Perdono",
+        stayMadBtn: "Resto Arrabbiata",
+        forgiveMsg: "Scelta saggia. Immunità concessa e dolce extra sbloccato.",
+        scratchKicker: "INTERAZIONE 03 • BUONO EDIZIONE LIMITATA",
+        scratchTitle: "Gratta per Scoprire il Tuo Bonus Compleanno",
+        scratchDesc: "Usa il dito o il mouse per grattare la patina dorata qui sotto. Nessun rimborso.",
+        scratchFoilText: "GRATTA QUI • POOR BABY EDITION",
+        voucherHeadline: "1x Cena di Compleanno All-Inclusive & Zero Lamentele",
+        voucherSub: "Utilizzabile stasera. Include 24 ore di immunità dai miei dispetti.",
+        seanKicker: `OSPITE D'ONORE • CLICCA ${CONFIG.catName.toUpperCase()} PER ACCAREZZARLO`,
+        seanTitle: `Una Parola da ${CONFIG.catName}`,
+        seanDesc: `Tocca la foto di ${CONFIG.catName} per sentire la sua dichiarazione ufficiale (alza il volume).`,
+        seanQuotes: [
+          `"Miao. Non se l'è dimenticato davvero, faceva solo scena. Ora dammi da mangiare."`,
+          `"Buon compleanno umana. Sei la mia preferita. Non dirglielo però."`,
+          `"Tre anni con lui? Onestamente meriti una medaglia e del tonno."`,
+          `"Poor baby, pensava se ne fosse dimenticato. Dilettante."`
+        ],
+        galleryKicker: `GLI ARCHIVI • ${CONFIG.yearsTogether} ANNI DI PROVE`,
+        galleryTitle: `Da Atene a Milano (Con Papà & ${CONFIG.catName})`,
+        gallerySub: "La prova che nonostante i miei scherzi pessimi, ce la spassiamo parecchio insieme.",
+        footer: `Creato con amore, leggero sarcasmo e zero framework. Buon compleanno, poor baby.`
+      }
+    };
+
+    let currentLang = "en";
+    let seanQuoteIndex = 0;
+    let giftUnlocked = false;
+
+    // =========================================================================
+    // 3. RENDER & LANGUAGE SWITCHER
+    // =========================================================================
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const t = I18N[lang];
+
+      document.documentElement.lang = lang;
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+
+      document.getElementById("prank-code").textContent = t.prankCode;
+      document.getElementById("prank-title").textContent = t.prankTitle;
+      document.getElementById("prank-sub").textContent = t.prankSub;
+      document.getElementById("unlock-btn").querySelector("span").textContent = t.unlockBtn;
+
+      document.getElementById("header-edition").textContent = t.headerEdition;
+      document.getElementById("hero-pill").textContent = t.heroPill;
+      document.getElementById("hero-title").innerHTML = t.heroTitle;
+      document.getElementById("hero-lead").textContent = t.heroLead;
+      document.getElementById("hero-cta").textContent = t.heroCta;
+      document.getElementById("hero-caption").textContent = t.heroCaption;
+
+      document.getElementById("counter-kicker").textContent = t.counterKicker;
+      document.getElementById("counter-title").textContent = t.counterTitle;
+      document.getElementById("counter-sub").textContent = t.counterSub;
+      document.getElementById("lbl-days").textContent = t.days;
+      document.getElementById("lbl-hours").textContent = t.hours;
+      document.getElementById("lbl-mins").textContent = t.mins;
+      document.getElementById("lbl-secs").textContent = t.secs;
+
+      document.getElementById("gift-kicker").textContent = t.giftKicker;
+      document.getElementById("gift-title").textContent = t.giftTitle;
+      document.getElementById("gift-desc").textContent = t.giftDesc;
+      document.getElementById("hold-btn-text").textContent = giftUnlocked ? t.unlockedBtnText : t.holdBtnText;
+      document.getElementById("gift-reveal").textContent = t.giftReveal;
+
+      document.getElementById("mad-kicker").textContent = t.madKicker;
+      document.getElementById("mad-title").textContent = t.madTitle;
+      document.getElementById("mad-desc").textContent = t.madDesc;
+      document.getElementById("btn-forgive").textContent = t.forgiveBtn;
+      document.getElementById("btn-stay-mad").textContent = t.stayMadBtn;
+
+      document.getElementById("scratch-kicker").textContent = t.scratchKicker;
+      document.getElementById("scratch-title").textContent = t.scratchTitle;
+      document.getElementById("scratch-desc").textContent = t.scratchDesc;
+      document.getElementById("voucher-headline").textContent = t.voucherHeadline;
+      document.getElementById("voucher-sub").textContent = t.voucherSub;
+
+      document.getElementById("sean-kicker").textContent = t.seanKicker;
+      document.getElementById("sean-title").textContent = t.seanTitle;
+      document.getElementById("sean-desc").textContent = t.seanDesc;
+      document.getElementById("sean-quote").textContent = t.seanQuotes[seanQuoteIndex % t.seanQuotes.length];
+
+      document.getElementById("gallery-kicker").textContent = t.galleryKicker;
+      document.getElementById("gallery-title").textContent = t.galleryTitle;
+      document.getElementById("gallery-sub").textContent = t.gallerySub;
+      document.getElementById("footer-text").textContent = t.footer;
+
+      renderGallery();
+      initScratchCard();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    // =========================================================================
+    // 4. IMAGE RENDERING WITH GRACEFUL FALLBACK PLACEHOLDER
+    // =========================================================================
+
+    function attachImageFallback(imgEl, label) {
+      imgEl.onerror = () => {
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='450' viewBox='0 0 600 450'>
+          <rect width='600' height='450' fill='#F3ECE1'/>
+          <rect x='24' y='24' width='552' height='402' rx='16' fill='none' stroke='#CFC6B8' stroke-dasharray='8 8' stroke-width='2'/>
+          <text x='50%' y='47%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='18' fill='#57534E'>Missing file:</text>
+          <text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='#C94634'>${label}</text>
+        </svg>`;
+        imgEl.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      };
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById("gallery-grid");
+      grid.innerHTML = "";
+
+      CONFIG.photos.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "polaroid-card";
+
+        const img = document.createElement("img");
+        img.src = item.url;
+        img.alt = item.captionEn;
+        img.loading = "lazy";
+        attachImageFallback(img, item.url);
+
+        const tag = document.createElement("span");
+        tag.className = "polaroid-tag";
+        tag.textContent =
+          currentLang === "el" ? item.tagEl : currentLang === "it" ? item.tagIt : item.tagEn;
+
+        const caption = document.createElement("p");
+        caption.className = "polaroid-caption";
+        caption.textContent =
+          currentLang === "el" ? item.captionEl : currentLang === "it" ? item.captionIt : item.captionEn;
+
+        card.appendChild(img);
+        card.appendChild(tag);
+        card.appendChild(caption);
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 5. LIVE RELATIONSHIP COUNTER
+    // =========================================================================
+
+    function updateCounter() {
+      const start = new Date(CONFIG.relationshipStartDate + "T00:00:00").getTime();
+      const now = Date.now();
+      const diff = Math.max(0, now - start);
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("t-days").textContent = String(days);
+      document.getElementById("t-hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("t-mins").textContent = String(mins).padStart(2, "0");
+      document.getElementById("t-secs").textContent = String(secs).padStart(2, "0");
+    }
+
+    setInterval(updateCounter, 1000);
+    updateCounter();
+
+    // =========================================================================
+    // 6. EFFECT 1: 3-SECOND HOLD GIFT BUTTON + CONFETTI ENGINE
+    // =========================================================================
+
+    const holdBtn = document.getElementById("hold-gift-btn");
+    const holdProgress = document.getElementById("hold-progress");
+    const giftEmoji = document.getElementById("gift-emoji");
+    const giftReveal = document.getElementById("gift-reveal");
+    const holdBtnText = document.getElementById("hold-btn-text");
+
+    let holdTimer = null;
+    let holdStart = 0;
+    const HOLD_DURATION = 3000;
+
+    function startHold(e) {
+      e.preventDefault();
+      holdStart = performance.now();
+      giftEmoji.classList.add("shaking");
+      holdBtnText.textContent = I18N[currentLang].holdingText;
+
+      function step(now) {
+        const elapsed = now - holdStart;
+        const pct = Math.min(100, (elapsed / HOLD_DURATION) * 100);
+        holdProgress.style.width = pct + "%";
+
+        if (elapsed >= HOLD_DURATION) {
+          completeHold();
+        } else {
+          holdTimer = requestAnimationFrame(step);
+        }
+      }
+      holdTimer = requestAnimationFrame(step);
+    }
+
+    function cancelHold() {
+      if (holdTimer) {
+        cancelAnimationFrame(holdTimer);
+        holdTimer = null;
+      }
+      giftEmoji.classList.remove("shaking");
+      if (!giftUnlocked) {
+        holdProgress.style.width = "0%";
+        holdBtnText.textContent = I18N[currentLang].holdBtnText;
+      } else {
+        holdProgress.style.width = "100%";
+        holdBtnText.textContent = I18N[currentLang].unlockedBtnText;
+      }
+    }
+
+    function completeHold() {
+      holdTimer = null;
+      giftUnlocked = true;
+      giftEmoji.classList.remove("shaking");
+      giftEmoji.textContent = "🎊";
+      holdProgress.style.width = "100%";
+      holdBtnText.textContent = I18N[currentLang].unlockedBtnText;
+      giftReveal.classList.add("unlocked");
+      fireConfetti(160);
+    }
+
+    holdBtn.addEventListener("mousedown", startHold);
+    holdBtn.addEventListener("touchstart", startHold, { passive: false });
+    window.addEventListener("mouseup", cancelHold);
+    window.addEventListener("touchend", cancelHold);
+
+    // =========================================================================
+    // 7. EFFECT 2: RUNAWAY "STAY MAD" BUTTON
+    // =========================================================================
+
+    const stayMadBtn = document.getElementById("btn-stay-mad");
+    const arena = document.getElementById("runaway-arena");
+
+    function dodgeButton() {
+      const arenaRect = arena.getBoundingClientRect();
+      const btnRect = stayMadBtn.getBoundingClientRect();
+      const maxX = Math.max(20, (arenaRect.width - btnRect.width) / 2 - 12);
+      const maxY = Math.max(15, (arenaRect.height - btnRect.height) / 2 - 12);
+
+      const randX = (Math.random() * 2 - 1) * maxX;
+      const randY = (Math.random() * 2 - 1) * maxY;
+      stayMadBtn.style.transform = `translate(${randX}px, ${randY}px)`;
+    }
+
+    stayMadBtn.addEventListener("mouseenter", dodgeButton);
+    stayMadBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      dodgeButton();
+    }, { passive: false });
+
+    function forgivePrank() {
+      stayMadBtn.style.display = "none";
+      document.getElementById("forgive-status").textContent = I18N[currentLang].forgiveMsg;
+      fireConfetti(70);
+    }
+
+    // =========================================================================
+    // 8. EFFECT 3: SCRATCH-OFF CANVAS CARD
+    // =========================================================================
+
+    function initScratchCard() {
+      const canvas = document.getElementById("scratch-canvas");
+      const container = document.getElementById("scratch-container");
+      const ctx = canvas.getContext("2d");
+
+      const rect = container.getBoundingClientRect();
+      canvas.width = rect.width || 600;
+      canvas.height = rect.height || 190;
+
+      ctx.globalCompositeOperation = "source-over";
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#D99B26");
+      grad.addColorStop(0.5, "#E8B94F");
+      grad.addColorStop(1, "#C98718");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#1C1917";
+      ctx.font = "600 14px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(I18N[currentLang].scratchFoilText, canvas.width / 2, canvas.height / 2);
+
+      let isDrawing = false;
+
+      function scratchAt(clientX, clientY) {
+        const bounds = canvas.getBoundingClientRect();
+        const x = clientX - bounds.left;
+        const y = clientY - bounds.top;
+
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      canvas.onmousedown = (e) => { isDrawing = true; scratchAt(e.clientX, e.clientY); };
+      canvas.onmousemove = (e) => { if (isDrawing) scratchAt(e.clientX, e.clientY); };
+      window.addEventListener("mouseup", () => { isDrawing = false; });
+
+      canvas.ontouchstart = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        const touch = e.touches[0];
+        scratchAt(touch.clientX, touch.clientY);
+      };
+      canvas.ontouchmove = (e) => {
+        e.preventDefault();
+        if (!isDrawing) return;
+        const touch = e.touches[0];
+        scratchAt(touch.clientX, touch.clientY);
+      };
+      canvas.ontouchend = () => { isDrawing = false; };
+    }
+
+    // =========================================================================
+    // 9. EFFECT 4: SEAN CAT-O-METER (WEB AUDIO SYNTHESIZED MEOW)
+    // =========================================================================
+
+    function playSynthesizedMeow() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = "triangle";
+        const now = ctx.currentTime;
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.18);
+        osc.frequency.exponentialRampToValueAtTime(310, now + 0.55);
+
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      } catch (_) {
+        // Ignore if browser blocks audio before gesture
+      }
+    }
+
+    document.getElementById("sean-btn").addEventListener("click", () => {
+      playSynthesizedMeow();
+      seanQuoteIndex++;
+      const quotes = I18N[currentLang].seanQuotes;
+      document.getElementById("sean-quote").textContent = quotes[seanQuoteIndex % quotes.length];
+    });
+
+    // =========================================================================
+    // 10. PRANK OVERLAY DISMISS + CONFETTI PARTICLES
+    // =========================================================================
+
+    function dismissPrank() {
+      document.getElementById("prank-overlay").classList.add("hidden");
+      fireConfetti(110);
+    }
+
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let particles = [];
+    let animRunning = false;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function fireConfetti(count = 100) {
+      const colors = ["#E85D4A", "#D99B26", "#3F624D", "#1C1917", "#F28482"];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.45,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 14 - 4,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 140 + Math.random() * 60
+        });
+      }
+      if (!animRunning) {
+        animRunning = true;
+        requestAnimationFrame(renderConfetti);
+      }
+    }
+
+    function renderConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35; // gravity
+        p.vx *= 0.99;
+        p.rot += p.vRot;
+        p.life--;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cCtx.restore();
+      });
+
+      particles = particles.filter((p) => p.life > 0 && p.y < confettiCanvas.height + 40);
+
+      if (particles.length > 0) {
+        requestAnimationFrame(renderConfetti);
+      } else {
+        animRunning = false;
+      }
+    }
+
+    // =========================================================================
+    // 11. BOOTSTRAP
+    // =========================================================================
+
+    const heroImg = document.getElementById("hero-img");
+    heroImg.src = CONFIG.heroPhotoUrl;
+    attachImageFallback(heroImg, CONFIG.heroPhotoUrl);
+
+    const seanImg = document.getElementById("sean-main-img");
+    seanImg.src = CONFIG.seanAvatarUrl;
+    attachImageFallback(seanImg, CONFIG.seanAvatarUrl);
+
+    applyLanguage("en");
+  </script>
+</body>
+</html>
