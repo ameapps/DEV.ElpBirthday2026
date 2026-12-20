@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Christmas Edition 🎄</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --night-1: #0b1915;
+      --night-2: #122922;
+      --night-3: #1c3a30;
+      --crimson: #d63031;
+      --crimson-dark: #a91f20;
+      --gold: #f4c152;
+      --gold-deep: #c98f1e;
+      --cream: #fffaf2;
+      --ink: #1e1b18;
+      --ink-muted: #5c554d;
+      --pine: #1f513f;
+      --border-light: rgba(255, 255, 255, 0.16);
+      --border-card: rgba(30, 27, 24, 0.12);
+      --shadow-lg: 0 26px 64px rgba(0, 0, 0, 0.42);
+      --font-serif: "EB Garamond", Georgia, serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(244, 193, 82, 0.14), transparent 46%),
+        radial-gradient(circle at 18% 82%, rgba(214, 48, 49, 0.14), transparent 42%),
+        linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 55%, var(--night-3) 100%);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ============================================================
+       CANVAS LAYERS (Snow + Confetti)
+       ============================================================ */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ============================================================
+       FESTIVE BACKGROUND: CHRISTMAS TREE + FLYING SANTA & REINDEER
+       ============================================================ */
+    .bg-tree-wrap {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .bg-tree-svg {
+      width: min(680px, 125vw);
+      max-height: 86vh;
+      opacity: 0.24;
+      transform: translateY(4%);
+      filter: drop-shadow(0 0 28px rgba(244, 193, 82, 0.22));
+    }
+
+    .tree-bulb {
+      animation: bulbTwinkle 2.2s ease-in-out infinite alternate;
+    }
+
+    .tree-bulb:nth-child(2n) {
+      animation-delay: 0.7s;
+    }
+
+    .tree-bulb:nth-child(3n) {
+      animation-delay: 1.3s;
+    }
+
+    @keyframes bulbTwinkle {
+      0% { opacity: 0.35; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .santa-track {
+      position: fixed;
+      top: 76px;
+      left: 0;
+      width: 100%;
+      height: 110px;
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    .santa-flyer {
+      position: absolute;
+      top: 12px;
+      left: -280px;
+      width: 240px;
+      animation: santaFly 17s linear infinite;
+      will-change: transform;
+    }
+
+    .santa-bob {
+      animation: santaBob 2.4s ease-in-out infinite;
+    }
+
+    .rudolph-nose {
+      animation: noseGlow 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes santaFly {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 340px)); }
+    }
+
+    @keyframes santaBob {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-10px) rotate(1.5deg); }
+    }
+
+    @keyframes noseGlow {
+      0% { opacity: 0.65; }
+      100% { opacity: 1; }
+    }
+
+    /* ============================================================
+       TOP BAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 100;
+      max-width: 980px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+
+    .topbar-inner {
+      background: rgba(11, 25, 21, 0.74);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      padding: 8px 12px 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--cream);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      transition: background 0.2s ease;
+    }
+
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.09);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .lang-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: rgba(255, 250, 242, 0.72);
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--gold);
+      color: #1e1b18;
+    }
+
+    .sound-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 0.95rem;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .sound-btn:hover {
+      transform: scale(1.06);
+      background: rgba(244, 193, 82, 0.24);
+    }
+
+    /* ============================================================
+       MAIN STAGE: TEMU-HYPE GIFT BOX
+       ============================================================ */
+    main {
+      position: relative;
+      z-index: 10;
+      min-height: calc(100vh - 84px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 20px 56px;
+    }
+
+    .hype-card {
+      width: 100%;
+      max-width: 540px;
+      background: rgba(15, 34, 28, 0.8);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(244, 193, 82, 0.34);
+      border-radius: 30px;
+      padding: clamp(28px, 5vw, 44px) 24px;
+      text-align: center;
+      box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .xmas-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(244, 193, 82, 0.16);
+      border: 1px solid rgba(244, 193, 82, 0.42);
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .hype-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 5.5vw, 3rem);
+      line-height: 1.08;
+      margin-bottom: 10px;
+      color: var(--cream);
+    }
+
+    .hype-title em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .hype-subtitle {
+      color: rgba(255, 250, 242, 0.8);
+      font-size: 0.98rem;
+      max-width: 40ch;
+      margin: 0 auto 24px;
+    }
+
+    /* Gift box stage with spinning Temu-style sunburst rays */
+    .gift-arena {
+      position: relative;
+      width: 230px;
+      height: 230px;
+      margin: 4px auto 18px;
+      display: grid;
+      place-items: center;
+    }
+
+    .sunburst {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(244, 193, 82, 0.24) 0deg 12deg,
+        transparent 12deg 24deg
+      );
+      mask-image: radial-gradient(circle, black 36%, transparent 72%);
+      -webkit-mask-image: radial-gradient(circle, black 36%, transparent 72%);
+      animation: spinRays 14s linear infinite;
+      pointer-events: none;
+    }
+
+    .gift-glow {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(244, 193, 82, 0.45), rgba(214, 48, 49, 0.16) 55%, transparent 75%);
+      animation: glowPulse 1.5s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes spinRays {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes glowPulse {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      100% { transform: scale(1.12); opacity: 1; }
+    }
+
+    .gift-ring {
+      position: absolute;
+      width: 214px;
+      height: 214px;
+      transform: rotate(-90deg);
+      z-index: 2;
+    }
+
+    .gift-ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.14);
+      stroke-width: 8;
+    }
+
+    .gift-ring-progress {
+      fill: none;
+      stroke: var(--gold);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 615.75;
+      stroke-dashoffset: 615.75;
+      filter: drop-shadow(0 0 8px rgba(244, 193, 82, 0.75));
+    }
+
+    .gift-box-visual {
+      position: relative;
+      z-index: 3;
+      width: 132px;
+      height: 132px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      animation: temuHype 1.85s ease-in-out infinite;
+    }
+
+    .gift-box-visual.is-holding {
+      animation: intenseShake 0.11s linear infinite;
+    }
+
+    .gift-box-visual.is-opened {
+      animation: none;
+    }
+
+    .gift-lid {
+      transform-origin: 50% 42%;
+      transition: transform 0.55s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    .gift-box-visual.is-opened .gift-lid {
+      transform: translateY(-34px) rotate(-20deg);
+    }
+
+    @keyframes temuHype {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      18% { transform: scale(1.09, 0.94) rotate(0deg); }
+      32% { transform: scale(0.95, 1.09) rotate(-5deg); }
+      44% { transform: scale(1.08) rotate(5deg); }
+      56% { transform: scale(1.04) rotate(-3deg); }
+      68% { transform: scale(1.02) rotate(2deg); }
+      80% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes intenseShake {
+      0% { transform: translate(-3px, 1px) rotate(-4deg) scale(1.08); }
+      25% { transform: translate(3px, -2px) rotate(4deg) scale(1.1); }
+      50% { transform: translate(-2px, -2px) rotate(-3deg) scale(1.11); }
+      75% { transform: translate(3px, 2px) rotate(3deg) scale(1.09); }
+      100% { transform: translate(-2px, 1px) rotate(-2deg) scale(1.08); }
+    }
+
+    .sparkle {
+      position: absolute;
+      z-index: 4;
+      font-size: 1.15rem;
+      pointer-events: none;
+      animation: sparkleFloat 2.1s ease-in-out infinite;
+    }
+
+    .sparkle.s1 { top: 20px; left: 26px; animation-delay: 0s; }
+    .sparkle.s2 { top: 28px; right: 24px; animation-delay: 0.6s; }
+    .sparkle.s3 { bottom: 26px; left: 32px; animation-delay: 1.1s; }
+    .sparkle.s4 { bottom: 20px; right: 28px; animation-delay: 1.5s; }
+
+    @keyframes sparkleFloat {
+      0%, 100% { opacity: 0.25; transform: scale(0.75) translateY(0); }
+      50% { opacity: 1; transform: scale(1.25) translateY(-6px); }
+    }
+
+    .gift-timer {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 14px;
+      min-height: 24px;
+    }
+
+    .hold-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 310px;
+      padding: 16px 26px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e53935 0%, #c62828 60%, #d48c1c 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+      box-shadow: 0 12px 28px rgba(214, 48, 49, 0.42), 0 0 0 2px rgba(244, 193, 82, 0.4);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .hold-btn.is-holding,
+    .hold-btn:active {
+      transform: scale(0.96);
+      filter: brightness(1.08);
+    }
+
+    .gift-status {
+      margin-top: 14px;
+      font-size: 0.92rem;
+      color: rgba(255, 250, 242, 0.8);
+      min-height: 24px;
+    }
+
+    /* ============================================================
+       MULTI-STEP POPUP MODAL (Steps 1 -> 6)
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 4000;
+      background: rgba(6, 15, 12, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 490px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 26px;
+      border: 2px solid var(--gold);
+      padding: 28px 24px 26px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      position: relative;
+      animation: modalPop 0.38s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.9) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .step-panel {
+      display: none;
+    }
+
+    .step-panel.is-active {
+      display: block;
+      animation: stepFade 0.32s ease;
+    }
+
+    @keyframes stepFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .prank-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: #fdeceb;
+      color: var(--crimson-dark);
+      margin-bottom: 14px;
+    }
+
+    .prank-tag.gold {
+      background: #fdf3dc;
+      color: #8f600b;
+    }
+
+    .prank-tag.green {
+      background: #e4f3ec;
+      color: var(--pine);
+    }
+
+    .modal-emoji-hero {
+      font-size: 3.1rem;
+      line-height: 1;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.65rem, 4.5vw, 2.1rem);
+      line-height: 1.18;
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+
+    .modal-text {
+      color: var(--ink-muted);
+      font-size: 0.98rem;
+      margin-bottom: 20px;
+    }
+
+    /* Step 1: Runaway "No" button inside popup arena */
+    .runaway-arena {
+      position: relative;
+      min-height: 148px;
+      border-radius: 18px;
+      border: 1.5px dashed rgba(214, 48, 49, 0.28);
+      background: #fff5ef;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .btn-yes {
+      background: var(--pine);
+      color: #ffffff;
+      padding: 13px 28px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      box-shadow: 0 10px 22px rgba(31, 81, 63, 0.28);
+      transition: transform 0.2s ease, background 0.2s ease;
+      z-index: 2;
+    }
+
+    .btn-yes:hover {
+      background: #173f31;
+    }
+
+    .btn-no {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1.5px solid var(--border-card);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      transition: left 0.16s ease, top 0.16s ease, transform 0.16s ease;
+      z-index: 3;
+      touch-action: manipulation;
+    }
+
+    .btn-no.is-escaping {
+      position: absolute;
+    }
+
+    .step-hint {
+      font-size: 0.86rem;
+      color: var(--crimson-dark);
+      min-height: 22px;
+      font-weight: 500;
+    }
+
+    /* Styled Select Dropdowns (Steps 2 & 4) */
+    .select-wrap {
+      position: relative;
+      margin: 6px 0 22px;
+    }
+
+    .festive-select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: #ffffff;
+      border: 2px solid rgba(30, 27, 24, 0.18);
+      border-radius: 14px;
+      padding: 14px 44px 14px 16px;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(30, 27, 24, 0.06);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .festive-select:focus {
+      outline: none;
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 4px rgba(214, 48, 49, 0.14);
+    }
+
+    .select-wrap::after {
+      content: "▾";
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      font-size: 1.1rem;
+      color: var(--ink-muted);
+    }
+
+    /* Drag-to-Continue Slider (Steps 3, 4, 5) */
+    .slide-widget {
+      margin-top: 8px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .slide-widget.is-disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .slide-track {
+      position: relative;
+      height: 58px;
+      border-radius: 999px;
+      background: #efe7da;
+      border: 1.5px solid rgba(30, 27, 24, 0.12);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .slide-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 54px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pine) 0%, #2e7d5f 60%, var(--gold) 100%);
+      pointer-events: none;
+    }
+
+    .slide-arrows {
+      position: relative;
+      z-index: 1;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.18em;
+      color: var(--ink-muted);
+      padding-left: 34px;
+      animation: arrowShimmer 1.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes arrowShimmer {
+      0%, 100% { opacity: 0.35; transform: translateX(0); }
+      50% { opacity: 0.95; transform: translateX(6px); }
+    }
+
+    .slide-thumb {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--crimson);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      cursor: grab;
+      z-index: 3;
+      touch-action: none;
+    }
+
+    .slide-thumb:active {
+      cursor: grabbing;
+    }
+
+    .slide-caption {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--pine);
+    }
+
+    .slider-lock-hint {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      min-height: 20px;
+    }
+
+    /* Step 6: Portable Dishwasher Final Reveal */
+    .dishwasher-frame {
+      margin: 14px auto 18px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-card);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: 0 10px 26px rgba(30, 27, 24, 0.1);
+    }
+
+    .dishwasher-frame img {
+      width: 100%;
+      max-height: 250px;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+      background: #f5efe6;
+    }
+
+    .final-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-festive {
+      background: var(--crimson);
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 20px rgba(214, 48, 49, 0.28);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-festive:hover {
+      background: var(--crimson-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: #efe7da;
+      color: var(--ink);
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.18s ease;
+    }
+
+    .btn-ghost:hover {
+      background: #e4d8c5;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Background Christmas Tree -->
+  <div class="bg-tree-wrap" aria-hidden="true">
+    <svg class="bg-tree-svg" viewBox="0 0 420 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Star -->
+      <path d="M210 18L221 48L253 48L227 67L237 97L210 79L183 97L193 67L167 48L199 48L210 18Z" fill="#F4C152" />
+      <!-- Tree tiers -->
+      <path d="M210 66L122 192H298L210 66Z" fill="#1F513F" />
+      <path d="M210 144L92 302H328L210 144Z" fill="#1A4535" />
+      <path d="M210 236L56 426H364L210 236Z" fill="#14382B" />
+      <!-- Trunk -->
+      <rect x="182" y="426" width="56" height="72" rx="8" fill="#5E3A24" />
+      <!-- Twinkling Ornaments / Lights -->
+      <circle class="tree-bulb" cx="210" cy="128" r="8" fill="#F4C152" />
+      <circle class="tree-bulb" cx="172" cy="172" r="7" fill="#E53935" />
+      <circle class="tree-bulb" cx="246" cy="178" r="7" fill="#FFF3C4" />
+      <circle class="tree-bulb" cx="148" cy="248" r="8" fill="#F4C152" />
+      <circle class="tree-bulb" cx="212" cy="236" r="8" fill="#E53935" />
+      <circle class="tree-bulb" cx="272" cy="256" r="7" fill="#FFF3C4" />
+      <circle class="tree-bulb" cx="122" cy="356" r="9" fill="#E53935" />
+      <circle class="tree-bulb" cx="186" cy="336" r="8" fill="#F4C152" />
+      <circle class="tree-bulb" cx="248" cy="352" r="9" fill="#FFF3C4" />
+      <circle class="tree-bulb" cx="304" cy="378" r="8" fill="#E53935" />
+      <circle class="tree-bulb" cx="154" cy="402" r="7" fill="#FFF3C4" />
+      <circle class="tree-bulb" cx="222" cy="396" r="8" fill="#F4C152" />
+    </svg>
+  </div>
+
+  <!-- Flying Santa & Reindeer -->
+  <div class="santa-track" aria-hidden="true">
+    <div class="santa-flyer">
+      <div class="santa-bob">
+        <svg viewBox="0 0 260 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Reins -->
+          <path d="M98 42 Q140 34 198 42" stroke="#F4C152" stroke-width="1.8" stroke-dasharray="3 2" opacity="0.85" />
+          <!-- Sleigh -->
+          <path d="M18 58 H96 C104 58 109 52 109 45" stroke="#F4C152" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M26 32 H88 L96 50 H32 C24 50 20 42 26 32Z" fill="#D63031" stroke="#F4C152" stroke-width="2" />
+          <!-- Gift sack -->
+          <circle cx="44" cy="28" r="11" fill="#8C5A3C" />
+          <!-- Santa -->
+          <circle cx="66" cy="27" r="9" fill="#D63031" />
+          <circle cx="68" cy="18" r="6" fill="#FFD6BA" />
+          <path d="M62 15 L68 7 L75 15 Z" fill="#D63031" />
+          <circle cx="68" cy="7" r="2.5" fill="#FFFFFF" />
+          <path d="M64 21 Q69 26 73 21" fill="#FFFFFF" />
+          <!-- Reindeer #1 -->
+          <g transform="translate(132, 22)">
+            <ellipse cx="20" cy="22" rx="14" ry="7" fill="#A66B43" />
+            <circle cx="34" cy="14" r="5.5" fill="#A66B43" />
+            <path d="M33 9 L30 2 M36 9 L40 3" stroke="#E7C89B" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M12 28 L8 39 M26 28 L31 39" stroke="#7D4E2F" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+          <!-- Reindeer #2 (Rudolph) -->
+          <g transform="translate(194, 18)">
+            <ellipse cx="20" cy="22" rx="14" ry="7" fill="#B5764C" />
+            <circle cx="34" cy="14" r="5.5" fill="#B5764C" />
+            <circle class="rudolph-nose" cx="40" cy="14" r="3" fill="#FF3B30" />
+            <path d="M33 9 L30 2 M36 9 L40 3" stroke="#F4C152" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M12 28 L7 39 M26 28 L32 39" stroke="#7D4E2F" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="back-link">
+        <span>←</span>
+        <span data-i18n="backToBday"></span>
+      </a>
+      <div class="topbar-controls">
+        <div class="lang-switcher" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="el">ΕΛ</button>
+          <button type="button" class="lang-btn" data-lang="it">IT</button>
+        </div>
+        <button type="button" class="sound-btn" id="sound-toggle" aria-label="Toggle sound">🔊</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage: Hyped Christmas Gift Box -->
+  <main>
+    <section class="hype-card">
+      <div class="xmas-badge" data-i18n="xmasBadge"></div>
+      <h1 class="hype-title" id="hype-title"></h1>
+      <p class="hype-subtitle" data-i18n="hypeSubtitle"></p>
+
+      <div class="gift-arena">
+        <div class="sunburst"></div>
+        <div class="gift-glow"></div>
+        <span class="sparkle s1">✨</span>
+        <span class="sparkle s2">⭐</span>
+        <span class="sparkle s3">❄️</span>
+        <span class="sparkle s4">✨</span>
+
+        <svg class="gift-ring" viewBox="0 0 214 214" aria-hidden="true">
+          <circle class="gift-ring-bg" cx="107" cy="107" r="98"></circle>
+          <circle class="gift-ring-progress" id="gift-ring-progress" cx="107" cy="107" r="98"></circle>
+        </svg>
+
+        <div class="gift-box-visual" id="gift-box-visual" role="button" tabindex="0" aria-label="Hold gift box for 3 seconds">
+          <svg viewBox="0 0 128 128" width="122" height="122" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="54" width="88" height="62" rx="12" fill="#D63031" stroke="#F4C152" stroke-width="2.5" />
+            <rect x="56" y="54" width="16" height="62" fill="#F4C152" />
+            <g class="gift-lid">
+              <rect x="14" y="34" width="100" height="24" rx="8" fill="#B52223" stroke="#F4C152" stroke-width="2.5" />
+              <rect x="56" y="34" width="16" height="24" fill="#F4C152" />
+              <path d="M64 34C48 34 34 22 39 11C44 2 60 12 64 34Z" fill="#F4C152" />
+              <path d="M64 34C80 34 94 22 89 11C84 2 68 12 64 34Z" fill="#DFAA35" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="gift-timer" id="gift-timer">3.0s</div>
+
+      <button type="button" class="hold-btn" id="hold-gift-btn">
+        <span>🎁</span>
+        <span data-i18n="holdBtn"></span>
+      </button>
+
+      <div class="gift-status" id="gift-status" data-i18n="holdIdle"></div>
+    </section>
+  </main>
+
+  <!-- Multi-Step Prank & Reveal Popup -->
+  <div class="modal-backdrop" id="xmas-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card">
+
+      <!-- STEP 1: Forgot the gift at home + Runaway "No" button -->
+      <div class="step-panel" id="step-1">
+        <div class="prank-tag" data-i18n="step1Tag"></div>
+        <div class="modal-emoji-hero">😆</div>
+        <h2 class="modal-title" data-i18n="step1Title"></h2>
+        <p class="modal-text" data-i18n="step1Sub"></p>
+
+        <div class="runaway-arena" id="step1-arena">
+          <button type="button" class="btn-yes" id="step1-yes" data-i18n="step1Yes"></button>
+          <button type="button" class="btn-no" id="step1-no" data-i18n="step1No"></button>
+        </div>
+        <div class="step-hint" id="step1-hint"></div>
+      </div>
+
+      <!-- STEP 2: Prank #997 + Emoji Select -->
+      <div class="step-panel" id="step-2">
+        <div class="prank-tag gold" data-i18n="step2Tag"></div>
+        <div class="modal-emoji-hero">🎄</div>
+        <h2 class="modal-title" data-i18n="step2Title"></h2>
+        <p class="modal-text" data-i18n="step2Text"></p>
+
+        <div class="select-wrap">
+          <select class="festive-select" id="emoji-select" aria-label="Reply with an emoji">
+            <option value="" disabled selected id="emoji-placeholder"></option>
+            <option value="😍">😍</option>
+            <option value="😘">😘</option>
+            <option value="🤣">🤣</option>
+            <option value="💘">💘</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- STEP 3: Prank #998 (Always 😆) + Drag Slider #1 -->
+      <div class="step-panel" id="step-3">
+        <div class="prank-tag" data-i18n="step3Tag"></div>
+        <div class="modal-emoji-hero">😆</div>
+        <h2 class="modal-title" data-i18n="step3Title"></h2>
+        <p class="modal-text" data-i18n="step3Sub"></p>
+
+        <div class="slide-widget" id="slider-3">
+          <div class="slide-track">
+            <div class="slide-fill"></div>
+            <div class="slide-arrows" aria-hidden="true">› › ›</div>
+            <div class="slide-thumb" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">🎅</div>
+          </div>
+          <div class="slide-caption" data-i18n="sliderContinue"></div>
+        </div>
+      </div>
+
+      <!-- STEP 4: Guess Your Next Gift + Select + Drag Slider #2 -->
+      <div class="step-panel" id="step-4">
+        <div class="prank-tag gold" data-i18n="step4Tag"></div>
+        <div class="modal-emoji-hero">🤔</div>
+        <h2 class="modal-title" data-i18n="step4Title"></h2>
+        <p class="modal-text" data-i18n="step4Sub"></p>
+
+        <div class="select-wrap">
+          <select class="festive-select" id="gift-select" aria-label="Guess your gift">
+            <option value="" disabled selected id="gift-opt-placeholder"></option>
+            <option value="ferrari" id="gift-opt-ferrari"></option>
+            <option value="villa" id="gift-opt-villa"></option>
+            <option value="kiss" id="gift-opt-kiss"></option>
+            <option value="japan" id="gift-opt-japan"></option>
+          </select>
+        </div>
+
+        <div class="slide-widget is-disabled" id="slider-4">
+          <div class="slide-track">
+            <div class="slide-fill"></div>
+            <div class="slide-arrows" aria-hidden="true">› › ›</div>
+            <div class="slide-thumb" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">🛷</div>
+          </div>
+          <div class="slide-caption" data-i18n="sliderContinue"></div>
+        </div>
+        <div class="slider-lock-hint" id="step4-lock-hint" data-i18n="step4LockHint"></div>
+      </div>
+
+      <!-- STEP 5: Prank #999 (Tailored sarcastic response + Τρελή!!) + Drag Slider #3 -->
+      <div class="step-panel" id="step-5">
+        <div class="prank-tag" data-i18n="step5Tag"></div>
+        <div class="modal-emoji-hero">😂</div>
+        <h2 class="modal-title" id="step5-title"></h2>
+        <p class="modal-text" id="step5-sarcastic"></p>
+
+        <div class="slide-widget" id="slider-5">
+          <div class="slide-track">
+            <div class="slide-fill"></div>
+            <div class="slide-arrows" aria-hidden="true">› › ›</div>
+            <div class="slide-thumb" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">🎁</div>
+          </div>
+          <div class="slide-caption" data-i18n="sliderContinue"></div>
+        </div>
+      </div>
+
+      <!-- STEP 6: Final Reveal (Portable Dishwasher!) -->
+      <div class="step-panel" id="step-6">
+        <div class="prank-tag green" data-i18n="step6Tag"></div>
+        <h2 class="modal-title" data-i18n="step6Title"></h2>
+
+        <div class="dishwasher-frame">
+          <img id="dishwasher-img" alt="Portable dishwasher gift" />
+        </div>
+
+        <p class="modal-text" style="margin-bottom: 10px;" data-i18n="step6Text"></p>
+
+        <div class="final-actions">
+          <button type="button" class="btn-festive" id="more-confetti-btn" data-i18n="moreConfetti"></button>
+          <button type="button" class="btn-ghost" id="replay-xmas-btn" data-i18n="replayBtn"></button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // @ts-check
+    /* =========================================================================
+       CONFIGURAZIONE NATALE
+       ========================================================================= */
+    const XMAS_CONFIG = {
+      girlfriendFirstName: "Elpida",
+      catName: "Sean",
+      dishwasherImageUrl: "assets/portable-dishwasher.jpg",
+      defaultLang: "en"
+    };
+
+    const TRANSLATIONS = {
+      en: {
+        pageTitle: "Secret Christmas Edition 🎄",
+        backToBday: "Birthday Page",
+        xmasBadge: "SECRET UNLOCKED · DEC 25 EDITION",
+        hypeTitleHtml: "Merry Christmas, <em>{firstName}</em>!",
+        hypeSubtitle: "You found the hidden Christmas surprise! Press and hold the gift box for 3 full seconds to unwrap it.",
+        holdBtn: "Hold 3s to Open Gift",
+        holdIdle: "Press and hold the button (or the box) until the ring fills...",
+        holdProgress1: "Keep holding... shaking the box!",
+        holdProgress2: "Almost open... feel the hype!",
+        holdProgress3: "Hold steady! Unwrapping now!",
+        holdEarly: "Too quick! Hold for 3 full seconds, poor baby 😅",
+
+        step1Tag: "CHRISTMAS CONFESSION",
+        step1Title: "Sorry my baby, I forgot your gift at home 😆 Do you forgive me?",
+        step1Sub: "Honestly, I left it right by the door. Total tragedy. Forgive me?",
+        step1Yes: "Yes, I forgive you 💛",
+        step1No: "No! 😤",
+        step1NoLabels: [
+          "Nice try 🏃‍♂️",
+          "Too slow!",
+          "Poor baby 😂",
+          "{cat} says forgive him",
+          "Button frozen ❄️",
+          "Just tap Yes!"
+        ],
+        step1Hint: "Oops... the 'No' button seems slippery from all this snow.",
+
+        step2Tag: "PRANK #997",
+        step2Title: "Prank #997 — Did you really believe it?!",
+        step2Text: "How could I forget your Christmas gift?! Reply with an emoji:",
+        emojiPlaceholder: "Pick your reaction emoji...",
+
+        step3Tag: "PRANK #998",
+        step3Title: "You selected 😆, ti kalí!! (Prank #998)",
+        step3Sub: "Aww, such a sweet choice. Slide below to keep going!",
+
+        step4Tag: "WILD GUESS",
+        step4Title: "What do you think your gift will be?",
+        step4Sub: "Choose wisely, then drag the slider below to reveal the truth:",
+        giftPlaceholder: "Select your dream guess...",
+        giftFerrari: "A brand-new Ferrari",
+        giftVilla: "A New York City villa with spa and garden",
+        giftKiss: "Just a little kiss on the cheek",
+        giftJapan: "An all-inclusive cruise to Japan",
+        step4LockHint: "Select an option first to unlock the slider ↑",
+        step4ReadyHint: "Locked in! Now drag the slider →",
+
+        step5Tag: "PRANK #999",
+        step5Title: "Τρελή!! (Prank #999)",
+        step5Reactions: {
+          ferrari: "A brand-new Ferrari?! Good luck finding parking in Athens traffic! Drag below for reality.",
+          villa: "A New York villa with spa and garden?! Only if {cat} pays half the rent. Drag to continue!",
+          kiss: "Nice try acting humble... You're getting that kiss anyway, obviously! Now drag for the real deal.",
+          japan: "An all-inclusive cruise to Japan?! Pack your swimsuit—we're cruising straight to the kitchen."
+        },
+
+        sliderContinue: "Continue",
+
+        step6Tag: "OFFICIAL CHRISTMAS GIFT 🎄",
+        step6Title: "Okay, no more jokes... your gift is a portable dishwasher!",
+        step6Text: "So you can finally stop washing dishes by hand (poor baby). We'll go buy it together these days! Merry Christmas ❤️",
+        moreConfetti: "More Christmas confetti 🎊",
+        replayBtn: "Replay prank 🔄"
+      },
+      el: {
+        pageTitle: "Μυστική Χριστουγεννιάτικη Έκδοση 🎄",
+        backToBday: "Σελίδα Γενεθλίων",
+        xmasBadge: "ΜΥΣΤΙΚΟ ΞΕΚΛΕΙΔΩΘΗΚΕ · 25 ΔΕΚ",
+        hypeTitleHtml: "Καλά Χριστούγεννα, <em>{firstName}</em>!",
+        hypeSubtitle: "Βρήκες την κρυφή χριστουγεννιάτικη έκπληξη! Πάτα και κράτα το δώρο για 3 ολόκληρα δευτερόλεπτα.",
+        holdBtn: "Κράτα 3δ για Άνοιγμα",
+        holdIdle: "Κράτα πατημένο το κουμπί (ή το κουτί) μέχρι να γεμίσει ο κύκλος...",
+        holdProgress1: "Κράτα το... κουνάμε το κουτί!",
+        holdProgress2: "Σχεδόν άνοιξε... αγωνία!",
+        holdProgress3: "Μην το αφήσεις! Ανοίγει!",
+        holdEarly: "Πολύ γρήγορα! 3 ολόκληρα δευτερόλεπτα, poor baby 😅",
+
+        step1Tag: "ΧΡΙΣΤΟΥΓΕΝΝΙΑΤΙΚΗ ΟΜΟΛΟΓΙΑ",
+        step1Title: "Συγγνώμη μωρό μου, ξέχασα το δώρο σου στο σπίτι 😆 Με συγχωρείς;",
+        step1Sub: "Ειλικρινά, το άφησα δίπλα στην πόρτα. Ολική καταστροφή. Με συγχωρείς;",
+        step1Yes: "Ναι, σε συγχωρώ 💛",
+        step1No: "Όχι! 😤",
+        step1NoLabels: [
+          "Καλή προσπάθεια 🏃‍♂️",
+          "Πολύ αργή!",
+          "Poor baby 😂",
+          "Ο {cat} λέει συγχώρα τον",
+          "Πάγωσε το κουμπί ❄️",
+          "Πάτα το Ναι!"
+        ],
+        step1Hint: "Ουπς... το κουμπί «Όχι» γλιστράει από το πολύ χιόνι.",
+
+        step2Tag: "ΦΑΡΣΑ #997",
+        step2Title: "Φάρσα #997 — Το πίστεψες όντως?!",
+        step2Text: "Πώς θα μπορούσα να ξεχάσω το χριστουγεννιάτικο δώρο σου?! Απάντησε με ένα emoji:",
+        emojiPlaceholder: "Διάλεξε ένα emoji...",
+
+        step3Tag: "ΦΑΡΣΑ #998",
+        step3Title: "Επέλεξες 😆, τι καλή!! (Φάρσα #998)",
+        step3Sub: "Τι γλυκιά επιλογή! Σύρε παρακάτω για να συνεχίσεις.",
+
+        step4Tag: "ΜΑΝΤΕΨΕ ΤΟ ΔΩΡΟ",
+        step4Title: "Ποιο νομίζεις ότι θα είναι το δώρο σου;",
+        step4Sub: "Διάλεξε προσεκτικά και μετά σύρε τη μπάρα για την αλήθεια:",
+        giftPlaceholder: "Διάλεξε την πρόβλεψή σου...",
+        giftFerrari: "Μια ολοκαίνουργια Ferrari",
+        giftVilla: "Μια βίλα στη Νέα Υόρκη με σπα και κήπο",
+        giftKiss: "Μόνο ένα φιλάκι στο μάγουλο",
+        giftJapan: "Μια all-inclusive κρουαζιέρα για την Ιαπωνία",
+        step4LockHint: "Διάλεξε πρώτα μια επιλογή για να ξεκλειδώσει η μπάρα ↑",
+        step4ReadyHint: "Καταχωρήθηκε! Τώρα σύρε δεξιά →",
+
+        step5Tag: "ΦΑΡΣΑ #999",
+        step5Title: "Τρελή!! (Φάρσα #999)",
+        step5Reactions: {
+          ferrari: "Ολοκαίνουργια Ferrari;! Καλή τύχη να βρεις πάρκινγκ στην Αθήνα! Σύρε παρακάτω.",
+          villa: "Βίλα στη Νέα Υόρκη με σπα;! Μόνο αν ο {cat} πληρώνει το μισό ενοίκιο. Σύρε για συνέχεια!",
+          kiss: "Καλή προσπάθεια να το παίξεις ταπεινή... Το φιλάκι το έχεις έτσι κι αλλιώς! Σύρε για το αληθινό δώρο.",
+          japan: "Κρουαζιέρα στην Ιαπωνία;! Ετοίμασε βαλίτσα—πάμε κρουαζιέρα μέχρι την κουζίνα."
+        },
+
+        sliderContinue: "Συνέχεια",
+
+        step6Tag: "ΕΠΙΣΗΜΟ ΔΩΡΟ ΧΡΙΣΤΟΥΓΕΝΝΩΝ 🎄",
+        step6Title: "ΟΚ, τέλος τα αστεία... το δώρο σου είναι ένα φορητό πλυντήριο πιάτων!",
+        step6Text: "Για να σταματήσεις επιτέλους να πλένεις πιάτα στο χέρι (poor baby). Θα πάμε να το αγοράσουμε μαζί αυτές τις μέρες! Καλά Χριστούγεννα ❤️",
+        moreConfetti: "Κι άλλα κομφετί 🎊",
+        replayBtn: "Ξανά από την αρχή 🔄"
+      },
+      it: {
+        pageTitle: "Edizione Segreta di Natale 🎄",
+        backToBday: "Pagina Compleanno",
+        xmasBadge: "SEGRETO SBLOCCATO · EDIZIONE 25 DIC",
+        hypeTitleHtml: "Buon Natale, <em>{firstName}</em>!",
+        hypeSubtitle: "Hai trovato la sorpresa nascosta di Natale! Tieni premuto il pacco regalo per 3 secondi pieni per scartarlo.",
+        holdBtn: "Tieni premuto 3s",
+        holdIdle: "Tieni premuto il bottone (o il pacco) finché il cerchio non si chiude...",
+        holdProgress1: "Continua a tenere... scuotiamo il pacco!",
+        holdProgress2: "Quasi aperto... senti l'hype!",
+        holdProgress3: "Non mollare! Si apre!",
+        holdEarly: "Troppo veloce! 3 secondi interi, poor baby 😅",
+
+        step1Tag: "CONFESSIONE DI NATALE",
+        step1Title: "Scusa my baby, ho dimenticato il tuo regalo a casa 😆 Mi perdoni?",
+        step1Sub: "Giuro, l'ho lasciato proprio vicino alla porta. Tragedia totale. Mi perdoni?",
+        step1Yes: "Sì, ti perdono 💛",
+        step1No: "No! 😤",
+        step1NoLabels: [
+          "Bel tentativo 🏃‍♂️",
+          "Troppo lenta!",
+          "Poor baby 😂",
+          "{cat} dice di perdonarmi",
+          "Tasto congelato ❄️",
+          "Clicca Sì e basta!"
+        ],
+        step1Hint: "Ops... il tasto «No» scivola con tutta questa neve.",
+
+        step2Tag: "PRANK NUMERO 997",
+        step2Title: "Prank numero 997 — Ma ci credi davvero?!",
+        step2Text: "Come potrei dimenticare il tuo regalo di Natale?! Rispondi con una emoji:",
+        emojiPlaceholder: "Scegli una emoji...",
+
+        step3Tag: "PRANK NUMERO 998",
+        step3Title: "Hai selezionato 😆, ti kalí!! (Prank numero 998)",
+        step3Sub: "Che scelta dolcissima! Trascina lo slider qui sotto per andare avanti.",
+
+        step4Tag: "INDOVINA IL REGALO",
+        step4Title: "Secondo te quale sarà il tuo prossimo regalo?",
+        step4Sub: "Scegli bene, poi trascina lo slider qui sotto per scoprire la verità:",
+        giftPlaceholder: "Scegli la tua opzione...",
+        giftFerrari: "Una Ferrari di ultima generazione",
+        giftVilla: "Una villa a New York City con spa e giardino",
+        giftKiss: "Solo un bacino sulla guancia",
+        giftJapan: "Una crociera all inclusive per il Giappone",
+        step4LockHint: "Seleziona prima un'opzione per sbloccare lo slider ↑",
+        step4ReadyHint: "Confermato! Ora trascina lo slider →",
+
+        step5Tag: "PRANK NUMERO 999",
+        step5Title: "Τρελή!! (Prank #999)",
+        step5Reactions: {
+          ferrari: "Una Ferrari di ultima generazione?! Buona fortuna a trovare parcheggio nel traffico! Trascina per la realtà.",
+          villa: "Villa a New York con spa e giardino?! Solo se {cat} paga metà affitto. Trascina per continuare!",
+          kiss: "Bel tentativo di fare la modesta... Il bacino lo prendi comunque, ovviamente! Ora trascina per il vero regalo.",
+          japan: "Crociera all inclusive per il Giappone?! Prepara la valigia—salpiamo dritti verso la cucina."
+        },
+
+        sliderContinue: "Continua",
+
+        step6Tag: "REGALO DI NATALE UFFICIALE 🎄",
+        step6Title: "Ok, basta scherzi... il tuo regalo è una lavastoviglie portatile!",
+        step6Text: "Così potrai smettere di lavare i piatti a mano (poor baby). La andremo a comprare insieme in questi giorni! Buon Natale ❤️",
+        moreConfetti: "Altri coriandoli di Natale 🎊",
+        replayBtn: "Rivedi lo scherzo 🔄"
+      }
+    };
+
+    /* =========================================================================
+       STATO APPLICAZIONE & LOCALIZZAZIONE
+       ========================================================================= */
+    let currentLang = localStorage.getItem("bday_lang") || XMAS_CONFIG.defaultLang;
+    if (!TRANSLATIONS[currentLang]) currentLang = "en";
+
+    let soundEnabled = true;
+    let currentStep = 0; // 0 = gift box, 1..6 = popup steps
+    let dodgeCount = 0;
+    let chosenGiftGuess = "ferrari";
+
+    function fmt(str) {
+      return str
+        .replace(/\{firstName\}/g, XMAS_CONFIG.girlfriendFirstName)
+        .replace(/\{cat\}/g, XMAS_CONFIG.catName);
+    }
+
+    function t(key) {
+      const val = TRANSLATIONS[currentLang][key];
+      return typeof val === "string" ? fmt(val) : val;
+    }
+
+    /* =========================================================================
+       WEB AUDIO SYNTH (Zero file MP3 esterni)
+       ========================================================================= */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.14, type = "sine", gainVal = 0.07, delay = 0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playPop() {
+      playTone(460, 0.08, "sine", 0.06, 0);
+      playTone(720, 0.09, "sine", 0.05, 0.04);
+    }
+
+    function playJingleFanfare() {
+      // Breve motivo festivo in stile Jingle Bells + accordo finale
+      const notes = [
+        [659.25, 0.0], [659.25, 0.14], [659.25, 0.28],
+        [659.25, 0.50], [783.99, 0.64], [523.25, 0.78], [587.33, 0.90], [659.25, 1.02]
+      ];
+      notes.forEach(([f, d]) => playTone(f, 0.2, "triangle", 0.08, d));
+    }
+
+    /* =========================================================================
+       NEVE DI SFONDO + CORIANDOLI NATALIZI
+       ========================================================================= */
+    const snowCanvas = /** @type {HTMLCanvasElement} */ (document.getElementById("snow-canvas"));
+    const snowCtx = snowCanvas.getContext("2d");
+    const confettiCanvas = /** @type {HTMLCanvasElement} */ (document.getElementById("confetti-canvas"));
+    const confettiCtx = confettiCanvas.getContext("2d");
+
+    let flakes = [];
+    let confetti = [];
+    let confettiRaf = null;
+
+    function resizeCanvases() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      const count = Math.min(80, Math.floor(window.innerWidth / 12));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1.4 + Math.random() * 2.8,
+        vy: 0.6 + Math.random() * 1.2,
+        vx: (Math.random() - 0.5) * 0.5,
+        alpha: 0.35 + Math.random() * 0.55
+      }));
+    }
+
+    function renderSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      for (const f of flakes) {
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.y * 0.012) * 0.35;
+        if (f.y > snowCanvas.height + 6) {
+          f.y = -6;
+          f.x = Math.random() * snowCanvas.width;
+        }
+        snowCtx.beginPath();
+        snowCtx.fillStyle = `rgba(255, 250, 242, ${f.alpha})`;
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fill();
+      }
+      requestAnimationFrame(renderSnow);
+    }
+
+    function launchConfetti(count = 150) {
+      const colors = ["#D63031", "#F4C152", "#2E7D5F", "#FFFFFF", "#FF7675", "#FFEAA7"];
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.0;
+        const speed = 7 + Math.random() * 13;
+        confetti.push({
+          x: window.innerWidth * (0.18 + Math.random() * 0.64),
+          y: window.innerHeight * 0.45,
+          vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 4,
+          vy: Math.sin(angle) * speed - Math.random() * 3,
+          size: 6 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.24,
+          life: 1
+        });
+      }
+      if (!confettiRaf) animateConfetti();
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confetti = confetti.filter((p) => p.life > 0.02 && p.y < confettiCanvas.height + 40);
+      for (const p of confetti) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.32;
+        p.vx *= 0.99;
+        p.rot += p.vRot;
+        p.life -= 0.0065;
+
+        confettiCtx.save();
+        confettiCtx.globalAlpha = Math.max(0, p.life);
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.rot);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+        confettiCtx.restore();
+      }
+      if (confetti.length > 0) {
+        confettiRaf = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRaf = null;
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /* =========================================================================
+       SVG FALLBACK LAVASTOVIGLIE PORTATILE (se assets/portable-dishwasher.jpg manca)
+       ========================================================================= */
+    function bindDishwasherImage() {
+      const img = /** @type {HTMLImageElement} */ (document.getElementById("dishwasher-img"));
+      img.src = XMAS_CONFIG.dishwasherImageUrl;
+      img.onerror = () => {
+        if (img.dataset.fallbackApplied === "1") return;
+        img.dataset.fallbackApplied = "1";
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="760" height="480" viewBox="0 0 760 480">
+            <rect width="760" height="480" fill="#FBF6EE"/>
+            <rect x="24" y="24" width="712" height="432" rx="22" fill="none" stroke="#C98F1E" stroke-width="3" stroke-dasharray="10 10" opacity="0.45"/>
+            <!-- Countertop portable dishwasher illustration -->
+            <rect x="235" y="72" width="290" height="270" rx="22" fill="#FFFFFF" stroke="#1E1B18" stroke-width="5"/>
+            <rect x="235" y="72" width="290" height="58" rx="18" fill="#1F513F"/>
+            <circle cx="272" cy="101" r="9" fill="#F4C152"/>
+            <circle cx="302" cy="101" r="9" fill="#D63031"/>
+            <rect x="382" y="92" width="112" height="18" rx="9" fill="#0B1915"/>
+            <!-- Glass door window -->
+            <rect x="266" y="152" width="228" height="156" rx="14" fill="#E6F4F9" stroke="#1E1B18" stroke-width="3.5"/>
+            <!-- Clean sparkling plates -->
+            <circle cx="332" cy="242" r="34" fill="#FFFFFF" stroke="#1D5B9B" stroke-width="3"/>
+            <circle cx="384" cy="242" r="34" fill="#FFFFFF" stroke="#1D5B9B" stroke-width="3"/>
+            <circle cx="436" cy="242" r="34" fill="#FFFFFF" stroke="#1D5B9B" stroke-width="3"/>
+            <text x="380" y="196" text-anchor="middle" font-size="28">✨ 🫧 ✨</text>
+            <text x="380" y="388" text-anchor="middle" font-family="Georgia, serif" font-size="26" font-weight="700" fill="#1E1B18">Portable Dishwasher</text>
+            <text x="380" y="422" text-anchor="middle" font-family="monospace" font-size="16" fill="#A91F20">${XMAS_CONFIG.dishwasherImageUrl}</text>
+          </svg>`;
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.trim());
+      };
+    }
+
+    /* =========================================================================
+       APPLICAZIONE LINGUA (Sincronizzata con index.html via localStorage)
+       ========================================================================= */
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem("bday_lang", lang);
+      document.documentElement.lang = lang;
+      document.title = t("pageTitle");
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+      });
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (key) el.textContent = t(key);
+      });
+
+      document.getElementById("hype-title").innerHTML = t("hypeTitleHtml");
+
+      // Select options
+      document.getElementById("emoji-placeholder").textContent = t("emojiPlaceholder");
+      document.getElementById("gift-opt-placeholder").textContent = t("giftPlaceholder");
+      document.getElementById("gift-opt-ferrari").textContent = t("giftFerrari");
+      document.getElementById("gift-opt-villa").textContent = t("giftVilla");
+      document.getElementById("gift-opt-kiss").textContent = t("giftKiss");
+      document.getElementById("gift-opt-japan").textContent = t("giftJapan");
+
+      // Aggiorna testo Step 4 lock hint in base allo stato della select
+      const giftSelect = /** @type {HTMLSelectElement} */ (document.getElementById("gift-select"));
+      document.getElementById("step4-lock-hint").textContent =
+        giftSelect.value ? t("step4ReadyHint") : t("step4LockHint");
+
+      // Aggiorna testo Step 5 (Prank #999 con eccezioni sarcastiche)
+      updateStep5Text();
+
+      // Aggiorna bottone "No" se già spostato
+      if (dodgeCount > 0) {
+        const labels = TRANSLATIONS[currentLang].step1NoLabels;
+        document.getElementById("step1-no").textContent = fmt(labels[(dodgeCount - 1) % labels.length]);
+        document.getElementById("step1-hint").textContent = t("step1Hint");
+      }
+    }
+
+    function updateStep5Text() {
+      const reactions = TRANSLATIONS[currentLang].step5Reactions;
+      document.getElementById("step5-title").textContent = t("step5Title");
+      document.getElementById("step5-sarcastic").textContent = fmt(reactions[chosenGiftGuess] || reactions.ferrari);
+    }
+
+    /* =========================================================================
+       NAVIGAZIONE POPUP (Steps 1 -> 6)
+       ========================================================================= */
+    const modalBackdrop = document.getElementById("xmas-modal");
+
+    function showStep(stepNumber) {
+      currentStep = stepNumber;
+      modalBackdrop.classList.add("is-open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+
+      document.querySelectorAll(".step-panel").forEach((panel) => {
+        panel.classList.remove("is-active");
+      });
+      const target = document.getElementById(`step-${stepNumber}`);
+      if (target) target.classList.add("is-active");
+
+      if (stepNumber === 3) slider3.reset();
+      if (stepNumber === 4) slider4.reset();
+      if (stepNumber === 5) {
+        updateStep5Text();
+        slider5.reset();
+      }
+      if (stepNumber === 6) {
+        playJingleFanfare();
+        launchConfetti(190);
+        setTimeout(() => launchConfetti(120), 420);
+        if (navigator.vibrate) navigator.vibrate([60, 40, 140]);
+      }
+    }
+
+    /* =========================================================================
+       INTERAZIONE INIZIALE: TIENI PREMUTO 3 SECONDI IL PACCO REGALO
+       ========================================================================= */
+    const HOLD_MS = 3000;
+    const RING_CIRC = 2 * Math.PI * 98; // r = 98 -> 615.75
+    const ringEl = document.getElementById("gift-ring-progress");
+    const giftVisual = document.getElementById("gift-box-visual");
+    const holdBtn = document.getElementById("hold-gift-btn");
+    const timerEl = document.getElementById("gift-timer");
+    const statusEl = document.getElementById("gift-status");
+
+    let isHolding = false;
+    let holdStart = 0;
+    let holdRaf = null;
+    let giftUnwrapped = false;
+
+    function tickHold(now) {
+      if (!isHolding) return;
+      const elapsed = now - holdStart;
+      const ratio = Math.min(1, elapsed / HOLD_MS);
+      const left = Math.max(0, (HOLD_MS - elapsed) / 1000);
+
+      ringEl.style.strokeDashoffset = String(RING_CIRC * (1 - ratio));
+      timerEl.textContent = `${left.toFixed(1)}s`;
+
+      if (ratio < 0.38) statusEl.textContent = t("holdProgress1");
+      else if (ratio < 0.78) statusEl.textContent = t("holdProgress2");
+      else statusEl.textContent = t("holdProgress3");
+
+      if (ratio >= 1) {
+        completeHold();
+      } else {
+        holdRaf = requestAnimationFrame(tickHold);
+      }
+    }
+
+    function startHold(e) {
+      if (e) e.preventDefault();
+      if (isHolding || giftUnwrapped) return;
+      isHolding = true;
+      holdStart = performance.now();
+      giftVisual.classList.add("is-holding");
+      holdBtn.classList.add("is-holding");
+      playTone(320, 0.1, "sine", 0.05);
+      if (navigator.vibrate) navigator.vibrate(25);
+      holdRaf = requestAnimationFrame(tickHold);
+    }
+
+    function cancelHold() {
+      if (!isHolding) return;
+      isHolding = false;
+      if (holdRaf) cancelAnimationFrame(holdRaf);
+      giftVisual.classList.remove("is-holding");
+      holdBtn.classList.remove("is-holding");
+      if (!giftUnwrapped) {
+        ringEl.style.strokeDashoffset = String(RING_CIRC);
+        timerEl.textContent = "3.0s";
+        statusEl.textContent = t("holdEarly");
+        playTone(210, 0.14, "sawtooth", 0.04);
+      }
+    }
+
+    function completeHold() {
+      isHolding = false;
+      giftUnwrapped = true;
+      if (holdRaf) cancelAnimationFrame(holdRaf);
+      giftVisual.classList.remove("is-holding");
+      holdBtn.classList.remove("is-holding");
+      giftVisual.classList.add("is-opened");
+      ringEl.style.strokeDashoffset = "0";
+      timerEl.textContent = "🎄 0.0s!";
+      statusEl.textContent = "";
+
+      playPop();
+      launchConfetti(110);
+      if (navigator.vibrate) navigator.vibrate([40, 30, 90]);
+
+      setTimeout(() => showStep(1), 520);
+    }
+
+    [holdBtn, giftVisual].forEach((el) => {
+      el.addEventListener("pointerdown", startHold);
+      el.addEventListener("keydown", (e) => {
+        if ((e.key === " " || e.key === "Enter") && !e.repeat) startHold(e);
+      });
+      el.addEventListener("keyup", (e) => {
+        if (e.key === " " || e.key === "Enter") cancelHold();
+      });
+    });
+    window.addEventListener("pointerup", cancelHold);
+    window.addEventListener("pointercancel", cancelHold);
+
+    /* =========================================================================
+       STEP 1: BOTTONE "NO" IN FUGA LIBERA NEL POPUP
+       ========================================================================= */
+    const step1Arena = document.getElementById("step1-arena");
+    const step1Yes = document.getElementById("step1-yes");
+    const step1No = document.getElementById("step1-no");
+    const step1Hint = document.getElementById("step1-hint");
+
+    function dodgeNoBtn() {
+      dodgeCount += 1;
+      step1No.classList.add("is-escaping");
+
+      const arenaRect = step1Arena.getBoundingClientRect();
+      const btnRect = step1No.getBoundingClientRect();
+      const maxX = Math.max(10, arenaRect.width - btnRect.width - 14);
+      const maxY = Math.max(10, arenaRect.height - btnRect.height - 14);
+
+      const nextX = 7 + Math.random() * maxX;
+      const nextY = 7 + Math.random() * maxY;
+      step1No.style.left = `${nextX}px`;
+      step1No.style.top = `${nextY}px`;
+
+      const labels = TRANSLATIONS[currentLang].step1NoLabels;
+      step1No.textContent = fmt(labels[(dodgeCount - 1) % labels.length]);
+
+      const yesScale = Math.min(1.24, 1 + dodgeCount * 0.045);
+      step1Yes.style.transform = `scale(${yesScale})`;
+      step1Hint.textContent = t("step1Hint");
+      playTone(520 + dodgeCount * 24, 0.07, "sine", 0.05);
+    }
+
+    step1No.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") dodgeNoBtn();
+    });
+    step1No.addEventListener("click", (e) => {
+      e.preventDefault();
+      dodgeNoBtn();
+    });
+
+    step1Yes.addEventListener("click", () => {
+      playPop();
+      showStep(2);
+    });
+
+    /* =========================================================================
+       STEP 2: SELECT EMOJI -> PRANK #998 (Sempre 😆)
+       ========================================================================= */
+    const emojiSelect = /** @type {HTMLSelectElement} */ (document.getElementById("emoji-select"));
+    emojiSelect.addEventListener("change", () => {
+      if (!emojiSelect.value) return;
+      playPop();
+      setTimeout(() => showStep(3), 240);
+    });
+
+    /* =========================================================================
+       STEP 4: SELECT REGALO ASSURDO -> SBLOCCA SLIDER #2
+       ========================================================================= */
+    const giftSelect = /** @type {HTMLSelectElement} */ (document.getElementById("gift-select"));
+    const slider4Wrap = document.getElementById("slider-4");
+    const step4LockHint = document.getElementById("step4-lock-hint");
+
+    giftSelect.addEventListener("change", () => {
+      if (!giftSelect.value) return;
+      chosenGiftGuess = giftSelect.value;
+      slider4Wrap.classList.remove("is-disabled");
+      step4LockHint.textContent = t("step4ReadyHint");
+      playPop();
+    });
+
+    /* =========================================================================
+       COMPONENTE DRAG SLIDER (Left -> Right, Touch & Mouse friendly)
+       ========================================================================= */
+    function createSlideControl(wrapperId, onComplete) {
+      const wrap = document.getElementById(wrapperId);
+      const track = wrap.querySelector(".slide-track");
+      const fill = wrap.querySelector(".slide-fill");
+      const thumb = wrap.querySelector(".slide-thumb");
+
+      let dragging = false;
+      let startX = 0;
+      let currentOffset = 0;
+      let completed = false;
+
+      function getMaxOffset() {
+        return Math.max(40, track.clientWidth - thumb.offsetWidth - 8);
+      }
+
+      function renderOffset(px) {
+        const max = getMaxOffset();
+        const clamped = Math.max(0, Math.min(max, px));
+        currentOffset = clamped;
+        thumb.style.transform = `translateX(${clamped}px)`;
+        fill.style.width = `${clamped + thumb.offsetWidth + 4}px`;
+        thumb.setAttribute("aria-valuenow", String(Math.round((clamped / max) * 100)));
+      }
+
+      function reset() {
+        dragging = false;
+        completed = false;
+        thumb.style.transition = "transform 0.22s ease";
+        fill.style.transition = "width 0.22s ease";
+        renderOffset(0);
+      }
+
+      function finish() {
+        if (completed) return;
+        completed = true;
+        dragging = false;
+        thumb.style.transition = "transform 0.16s ease";
+        fill.style.transition = "width 0.16s ease";
+        renderOffset(getMaxOffset());
+        playPop();
+        if (navigator.vibrate) navigator.vibrate(30);
+        setTimeout(() => onComplete(), 180);
+      }
+
+      thumb.addEventListener("pointerdown", (e) => {
+        if (completed || wrap.classList.contains("is-disabled")) return;
+        dragging = true;
+        startX = e.clientX - currentOffset;
+        thumb.style.transition = "none";
+        fill.style.transition = "none";
+        thumb.setPointerCapture(e.pointerId);
+      });
+
+      thumb.addEventListener("pointermove", (e) => {
+        if (!dragging || completed) return;
+        const max = getMaxOffset();
+        const next = e.clientX - startX;
+        renderOffset(next);
+        if (next >= max * 0.88) {
+          finish();
+        }
+      });
+
+      function endDrag() {
+        if (!dragging || completed) return;
+        dragging = false;
+        const max = getMaxOffset();
+        if (currentOffset >= max * 0.85) {
+          finish();
+        } else {
+          reset();
+        }
+      }
+
+      thumb.addEventListener("pointerup", endDrag);
+      thumb.addEventListener("pointercancel", endDrag);
+
+      // Accessibilità tastiera
+      thumb.addEventListener("keydown", (e) => {
+        if (completed || wrap.classList.contains("is-disabled")) return;
+        if (e.key === "ArrowRight" || e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          finish();
+        }
+      });
+
+      return { reset };
+    }
+
+    const slider3 = createSlideControl("slider-3", () => showStep(4));
+    const slider4 = createSlideControl("slider-4", () => showStep(5));
+    const slider5 = createSlideControl("slider-5", () => showStep(6));
+
+    /* =========================================================================
+       STEP 6: CORIANDOLI EXTRA & REPLAY COMPLETO
+       ========================================================================= */
+    document.getElementById("more-confetti-btn").addEventListener("click", () => {
+      playPop();
+      launchConfetti(160);
+    });
+
+    document.getElementById("replay-xmas-btn").addEventListener("click", () => {
+      playPop();
+      modalBackdrop.classList.remove("is-open");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+
+      // Reset stato completo
+      giftUnwrapped = false;
+      dodgeCount = 0;
+      giftVisual.classList.remove("is-opened", "is-holding");
+      ringEl.style.strokeDashoffset = String(RING_CIRC);
+      timerEl.textContent = "3.0s";
+      statusEl.textContent = t("holdIdle");
+
+      step1No.classList.remove("is-escaping");
+      step1No.style.left = "";
+      step1No.style.top = "";
+      step1No.textContent = t("step1No");
+      step1Yes.style.transform = "";
+      step1Hint.textContent = "";
+
+      emojiSelect.selectedIndex = 0;
+      giftSelect.selectedIndex = 0;
+      slider4Wrap.classList.add("is-disabled");
+      step4LockHint.textContent = t("step4LockHint");
+      slider3.reset();
+      slider4.reset();
+      slider5.reset();
+    });
+
+    /* =========================================================================
+       CONTROLLI LINGUA, AUDIO & BOOTSTRAP
+       ========================================================================= */
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lang = btn.getAttribute("data-lang");
+        if (lang && TRANSLATIONS[lang]) {
+          playPop();
+          applyLanguage(lang);
+        }
+      });
+    });
+
+    const soundToggleBtn = document.getElementById("sound-toggle");
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? "🔊" : "🔇";
+      if (soundEnabled) playPop();
+    });
+
+    window.addEventListener("resize", resizeCanvases);
+    resizeCanvases();
+    initSnow();
+    renderSnow();
+    bindDishwasherImage();
+    applyLanguage(currentLang);
+  </script>
+</body>
+
+</html>

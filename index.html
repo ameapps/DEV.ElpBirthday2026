@@ -331,6 +331,43 @@
       background: var(--gold-soft);
     }
 
+    /* Christmas Secret Pill (Dec 25 - Jan 6 or ?xmas=1) */
+    .xmas-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #b91c1c 0%, #dc2626 55%, #d59f3c 100%);
+      box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55), 0 6px 16px rgba(185, 28, 28, 0.28);
+      animation: xmasPulse 2.2s ease-in-out infinite;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .xmas-pill[hidden] {
+      display: none !important;
+    }
+
+    .xmas-pill:hover {
+      transform: translateY(-1px) scale(1.03);
+      filter: brightness(1.06);
+    }
+
+    @keyframes xmasPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5), 0 6px 16px rgba(185, 28, 28, 0.28);
+      }
+
+      50% {
+        box-shadow: 0 0 0 8px rgba(220, 38, 38, 0), 0 8px 22px rgba(213, 159, 60, 0.45);
+      }
+    }
+
     /* ============================================================
        LAYOUT HELPERS
        ============================================================ */
@@ -1492,6 +1529,21 @@
       }
     }
 
+    @media (max-width: 640px) {
+      .topbar-inner {
+        flex-wrap: wrap;
+        border-radius: 22px;
+        justify-content: space-between;
+      }
+
+      .xmas-pill {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        padding: 8px 14px;
+      }
+    }
+
     @media (max-width: 520px) {
       .brand-tag span:last-child {
         display: none;
@@ -1551,6 +1603,12 @@
         <span class="brand-dot"></span>
         <span data-i18n="navTag"></span>
       </div>
+
+      <a href="christmas.html" class="xmas-pill" id="xmas-pill" hidden>
+        <span aria-hidden="true">🎄</span>
+        <span data-i18n="xmasBtn"></span>
+      </a>
+
       <div class="topbar-controls">
         <div class="lang-switcher" role="group" aria-label="Language switcher">
           <button class="lang-btn" data-lang="en">EN</button>
@@ -1882,6 +1940,7 @@
      *   birthdayDate: string,
      *   catName: string,
      *   defaultLang: LangCode,
+     *   forceChristmasButton: boolean,
      *   secretGift: LocalizedText,
      *   photos: PhotoItem[]
      * }} BirthdayConfig
@@ -1899,6 +1958,7 @@
       birthdayDate: "2026-11-28",
       catName: "Sean",
       defaultLang: "en",
+      forceChristmasButton: false,
 
       // Testo segreto sotto il Gratta & Vinci (personalizzalo con il vero regalo!)
       secretGift: {
@@ -2062,6 +2122,7 @@
         prankPageTitle: "Totally Normal Day — Nothing Special Here",
         pageTitle: "Happy {age}th Birthday, {firstName}!",
         navTag: "PRANK REPORT · YEAR {years}",
+        xmasBtn: "Did you forget something?",
         prankTitle: "Just a totally regular day.",
         prankText: "Hi {firstName}. Checked my calendar twice and nope—nothing unusual happening today. Carry on.",
         prankAgenda1: "09:00 — Drink coffee & act innocent",
@@ -2154,6 +2215,7 @@
         prankPageTitle: "Εντελώς Συνηθισμένη Μέρα — Τίποτα Ιδιαίτερο",
         pageTitle: "Χρόνια Πολλά για τα {age}, {firstName}!",
         navTag: "ΦΑΚΕΛΟΣ ΠΕΙΡΑΓΜΑΤΟΣ · ΕΤΟΣ {years}",
+        xmasBtn: "Μήπως ξέχασες κάτι;",
         prankTitle: "Μια εντελώς συνηθισμένη μέρα.",
         prankText: "Γεια σου {firstName}. Τσέκαρα το ημερολόγιό μου δύο φορές και όχι—δεν υπάρχει τίποτα ιδιαίτερο σήμερα. Συνέχισε κανονικά.",
         prankAgenda1: "09:00 — Καφές και αθώο βλέμμα",
@@ -2246,6 +2308,7 @@
         prankPageTitle: "Giornata Normalissima — Niente di Speciale",
         pageTitle: "Buon {age}° Compleanno, {firstName}!",
         navTag: "DOSSIER DISPETTO · ANNO {years}",
+        xmasBtn: "Avevi dimenticato qualcosa?",
         prankTitle: "Una giornata del tutto normale.",
         prankText: "Ciao {firstName}. Ho controllato il calendario due volte e no, oggi non c'è assolutamente niente di speciale. Buona giornata!",
         prankAgenda1: "09:00 — Caffè e faccia innocente",
@@ -3109,7 +3172,25 @@
     );
     document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
+    /* =========================================================================
+       TRIGGER NATALIZIO (Visibile dal 25/12 al 06/01 o con ?xmas=1)
+       ========================================================================= */
+    function initChristmasTrigger() {
+      const xmasPill = document.getElementById("xmas-pill");
+      if (!xmasPill) return;
+      const now = new Date();
+      const month = now.getMonth(); // 0 = Gennaio, 11 = Dicembre
+      const day = now.getDate();
+      const inChristmasWindow = (month === 11 && day >= 25) || (month === 0 && day <= 6);
+      const forcedByQuery = new URLSearchParams(window.location.search).get("xmas") === "1";
+
+      if (inChristmasWindow || forcedByQuery || CONFIG.forceChristmasButton) {
+        xmasPill.hidden = false;
+      }
+    }
+
     // Inizializzazione
+    initChristmasTrigger();
     applyLanguage(currentLang);
   </script>
 </body>
